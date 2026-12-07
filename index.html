@@ -474,8 +474,37 @@
         </div>
 
         <div class="space-y-6 text-sm">
+          <!-- Player Auto-Hide & Tap Screen Controls (Top of Settings for instant access) -->
+          <div class="space-y-3 p-3.5 rounded-xl bg-indigo-950/35 border border-indigo-700/50">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <label for="toggleAutoHidePlayer" class="font-semibold text-white">Auto-Hide Player (অটো-হাইড প্লেয়ার)</label>
+                <p class="text-xs text-indigo-200/80">Folds player into 1 compact row with key buttons</p>
+              </div>
+              <input type="checkbox" id="toggleAutoHidePlayer" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+            </div>
+
+            <div id="autoHideDelayGroup" class="flex items-center justify-between gap-2 pt-1 border-t border-indigo-800/40">
+              <label for="autoHideDelaySelect" class="text-xs font-semibold text-indigo-200">Auto-Hide Delay (সময়)</label>
+              <select id="autoHideDelaySelect" class="bg-zinc-900 border border-indigo-700/60 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-indigo-500">
+                <option value="4000">4 seconds</option>
+                <option value="6000" selected>6 seconds</option>
+                <option value="10000">10 seconds</option>
+                <option value="15000">15 seconds</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-indigo-800/40">
+              <div>
+                <label for="toggleTapScreenPlayer" class="font-semibold text-white">Tap Screen to Show / Fold (স্ক্রিনে ট্যাপ)</label>
+                <p class="text-xs text-indigo-200/80">Tap reading area to expand full player or fold to 1 row</p>
+              </div>
+              <input type="checkbox" id="toggleTapScreenPlayer" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+            </div>
+          </div>
+
           <!-- Color Theme Selector -->
-          <div class="space-y-2">
+          <div class="space-y-2 pt-1">
             <label class="block font-semibold text-zinc-200">Color Theme</label>
             <div class="grid grid-cols-4 gap-2">
               <button data-theme="indigo" class="color-theme-btn p-2.5 rounded-xl bg-indigo-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
@@ -555,34 +584,6 @@
                 <p class="text-xs text-slate-400">Keeps audio focus alive & preloads next Ayah when screen locks</p>
               </div>
               <input type="checkbox" id="toggleBackgroundKeepAlive" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
-            </div>
-          </div>
-
-          <div class="space-y-3 pt-3 border-t border-indigo-900/40">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <label for="toggleAutoHidePlayer" class="font-semibold text-zinc-200">Auto-Hide Player (Fold to 1 Row)</label>
-                <p class="text-xs text-slate-400">Automatically folds player into 1 compact row with key controls</p>
-              </div>
-              <input type="checkbox" id="toggleAutoHidePlayer" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer shrink-0" />
-            </div>
-
-            <div id="autoHideDelayGroup" class="flex items-center justify-between gap-2 pl-1">
-              <label for="autoHideDelaySelect" class="text-xs font-semibold text-slate-400">Auto-Hide Delay</label>
-              <select id="autoHideDelaySelect" class="bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-indigo-500">
-                <option value="4000">4 seconds</option>
-                <option value="6000" selected>6 seconds</option>
-                <option value="10000">10 seconds</option>
-                <option value="15000">15 seconds</option>
-              </select>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <label for="toggleTapScreenPlayer" class="font-semibold text-zinc-200">Tap Screen to Show / Fold Player</label>
-                <p class="text-xs text-slate-400">Tap reading screen to expand full player or fold to 1 row</p>
-              </div>
-              <input type="checkbox" id="toggleTapScreenPlayer" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer shrink-0" />
             </div>
           </div>
 
