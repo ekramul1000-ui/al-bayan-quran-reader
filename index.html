@@ -287,13 +287,13 @@
     </div>
   </header>
 
-  <!-- Middle Display: Plain Screen with Auto-Scrolling Ayah Content -->
-  <main class="flex-1 min-h-0 overflow-y-auto max-w-4xl w-full mx-auto px-4 md:px-6 py-6 flex flex-col items-center justify-center text-center">
+  <!-- Middle Display: Unified Safe Scroll Container (never clips top of long Ayahs) -->
+  <main id="readingMain" class="flex-1 min-h-0 overflow-y-auto max-w-4xl w-full mx-auto px-4 md:px-6 pt-5 pb-8 flex flex-col items-center justify-start text-center cursor-pointer">
 
-    <div id="ayahDisplayCard" class="w-full my-auto flex flex-col items-center justify-center transition-all duration-300">
+    <div id="ayahDisplayCard" class="w-full my-auto flex flex-col items-center transition-all duration-300">
 
-      <!-- Quran Arabic Text Display with Auto-Scroll Container -->
-      <div class="w-full my-3 select-text max-h-[50vh] overflow-y-auto px-2" id="arabicScrollContainer">
+      <!-- Quran Arabic Text Display -->
+      <div class="w-full my-2 select-text px-2" id="arabicScrollContainer">
         <div id="arabicVerseContainer" class="font-uthmani leading-[2.8] text-white transition-all duration-200 text-right" dir="rtl">
           <!-- Active Ayah words & synchronized highlights injected here -->
         </div>
@@ -310,9 +310,56 @@
 
   </main>
 
-  <!-- Audio Control Panel -->
-  <footer class="shrink-0 h-[40vh] min-h-[240px] max-h-[340px] w-full bg-zinc-900/95 backdrop-blur-2xl border-t border-indigo-900/50 shadow-[0_-4px_30px_rgba(79,70,229,0.15)] z-30 flex flex-col justify-center py-3 px-4 md:px-8">
-    <div class="max-w-5xl w-full mx-auto h-full flex flex-col justify-center gap-3 py-1">
+  <!-- Audio Control Panel (Supports Full Expanded & Folded 1-Row Compact Mode) -->
+  <footer id="audioFooter" class="shrink-0 relative w-full bg-zinc-900/95 backdrop-blur-2xl border-t border-indigo-900/50 shadow-[0_-4px_30px_rgba(79,70,229,0.15)] z-30 flex flex-col justify-center transition-all duration-300 h-[40vh] min-h-[250px] max-h-[345px] py-2.5 px-4 md:px-8">
+
+    <!-- Thin Top Progress Line (visible in Folded 1-Row Mode) -->
+    <div id="compactProgressTrack" class="hidden absolute top-0 left-0 right-0 h-[3px] bg-zinc-800 overflow-hidden pointer-events-none">
+      <div id="compactProgressFill" class="h-full bg-gradient-to-r from-indigo-500 to-violet-400 w-0 transition-all duration-100"></div>
+    </div>
+
+    <!-- Folded 1-Row Compact Player Bar -->
+    <div id="compactPlayerBar" class="hidden max-w-3xl w-full mx-auto items-center justify-between gap-2 py-0.5">
+      <!-- Compact Repeat -->
+      <button id="compactRepeatBtn" title="Repeat Ayah" aria-label="Repeat Ayah" class="relative h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center gap-1 text-xs font-semibold shadow-sm transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span id="compactRepeatBadge" class="hidden min-w-4 h-4 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold items-center justify-center">∞</span>
+      </button>
+
+      <!-- Compact Previous -->
+      <button id="compactPrevBtn" title="Previous Ayah" aria-label="Previous Ayah" class="h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+
+      <!-- Compact Play/Pause -->
+      <button id="compactPlayPauseBtn" aria-label="Play or Pause" class="h-10 flex-[1.35] max-w-[110px] rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 transition active:scale-95 border border-indigo-300/40">
+        <svg id="compactPlayIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="compactPauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+
+      <!-- Compact Next -->
+      <button id="compactNextBtn" title="Next Ayah" aria-label="Next Ayah" class="h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <!-- Expand Full Player Button -->
+      <button id="expandPlayerBtn" title="Expand Full Player" aria-label="Expand Full Player" class="relative h-10 flex-1 max-w-[84px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center gap-1 text-[11px] font-mono font-semibold shadow-sm transition active:scale-95">
+        <span id="compactLoopDot" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="compactSpeedLabel" class="text-[10px] text-indigo-400">1.0x</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Full Expanded Player Panel -->
+    <div id="fullPlayerPanel" class="max-w-5xl w-full mx-auto h-full flex flex-col justify-center gap-2.5 py-0.5">
+
+      <!-- Top Fold Handle (Tap to fold into 1 compact row anytime) -->
+      <div class="w-full flex justify-center -mt-1">
+        <button id="foldPlayerBtn" type="button" title="Fold Player to Compact Row" aria-label="Fold Player" class="px-5 py-0.5 rounded-full text-slate-400 hover:text-indigo-300 hover:bg-zinc-800/80 transition flex items-center gap-1 text-[10px] font-medium">
+          <span class="w-8 h-1 rounded-full bg-zinc-600/80"></span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+      </div>
 
       <!-- Audio Scrubber Bar with Left Speed Down & Right Speed Up Buttons -->
       <div class="relative w-full flex items-center gap-3">
@@ -508,6 +555,34 @@
                 <p class="text-xs text-slate-400">Keeps audio focus alive & preloads next Ayah when screen locks</p>
               </div>
               <input type="checkbox" id="toggleBackgroundKeepAlive" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-3 border-t border-indigo-900/40">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <label for="toggleAutoHidePlayer" class="font-semibold text-zinc-200">Auto-Hide Player (Fold to 1 Row)</label>
+                <p class="text-xs text-slate-400">Automatically folds player into 1 compact row with key controls</p>
+              </div>
+              <input type="checkbox" id="toggleAutoHidePlayer" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer shrink-0" />
+            </div>
+
+            <div id="autoHideDelayGroup" class="flex items-center justify-between gap-2 pl-1">
+              <label for="autoHideDelaySelect" class="text-xs font-semibold text-slate-400">Auto-Hide Delay</label>
+              <select id="autoHideDelaySelect" class="bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-indigo-500">
+                <option value="4000">4 seconds</option>
+                <option value="6000" selected>6 seconds</option>
+                <option value="10000">10 seconds</option>
+                <option value="15000">15 seconds</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <label for="toggleTapScreenPlayer" class="font-semibold text-zinc-200">Tap Screen to Show / Fold Player</label>
+                <p class="text-xs text-slate-400">Tap reading screen to expand full player or fold to 1 row</p>
+              </div>
+              <input type="checkbox" id="toggleTapScreenPlayer" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer shrink-0" />
             </div>
           </div>
 
@@ -830,6 +905,11 @@
       activeDownloadCancel: false,
       userWantsPlaying: false,
       backgroundKeepAlive: true,
+      autoHidePlayer: true,
+      autoHideDelay: 6000,
+      tapScreenTogglePlayer: true,
+      isPlayerFolded: false,
+      autoHideTimer: null,
     };
 
     class StorageManager {
@@ -1460,8 +1540,10 @@
           const pct = duration > 0 ? (currentTime / duration) * 100 : 0;
           const fillEl = document.getElementById('progressBarFill');
           const thumbEl = document.getElementById('progressBarThumb');
+          const compactFillEl = document.getElementById('compactProgressFill');
           if (fillEl) fillEl.style.width = `${pct}%`;
           if (thumbEl) thumbEl.style.left = `${pct}%`;
+          if (compactFillEl) compactFillEl.style.width = `${pct}%`;
         }
 
         if (State.loopActive && !State.loopGapActive && State.pointA !== null && State.pointB !== null) {
@@ -1492,6 +1574,7 @@
 
         if (State.repeatVerseCount > 0) {
           if (State.repeatVerseCount === 1) {
+            WordSyncEngine.reset();
             this.audio.currentTime = 0;
             this.audio.play().catch(() => {});
             return;
@@ -1499,6 +1582,7 @@
 
           State.repeatVerseCompleted += 1;
           if (State.repeatVerseCompleted < State.repeatVerseCount) {
+            WordSyncEngine.reset();
             this.audio.currentTime = 0;
             this.audio.play().catch(() => {});
             return;
@@ -1535,6 +1619,10 @@
         this.isPlaying = playing;
         document.getElementById('playIcon').classList.toggle('hidden', playing);
         document.getElementById('pauseIcon').classList.toggle('hidden', !playing);
+        const cPlay = document.getElementById('compactPlayIcon');
+        const cPause = document.getElementById('compactPauseIcon');
+        if (cPlay) cPlay.classList.toggle('hidden', playing);
+        if (cPause) cPause.classList.toggle('hidden', !playing);
       }
 
       togglePlay() {
@@ -1572,10 +1660,11 @@
       setSpeed(rate) {
         State.playbackSpeed = parseFloat(rate);
         this.audio.playbackRate = State.playbackSpeed;
+        const speedText = `${State.playbackSpeed.toFixed(1)}x`;
         const speedValLabel = document.getElementById('speedIndicatorLabel');
-        if (speedValLabel) {
-          speedValLabel.textContent = `${State.playbackSpeed.toFixed(1)}x`;
-        }
+        if (speedValLabel) speedValLabel.textContent = speedText;
+        const compactSpeedLabel = document.getElementById('compactSpeedLabel');
+        if (compactSpeedLabel) compactSpeedLabel.textContent = speedText;
         MediaSessionManager.updatePositionState(this.audio);
       }
 
@@ -1681,21 +1770,33 @@
             const activeEl = wordSpans[targetIndex];
             activeEl.classList.add('active-word');
 
-            const scrollContainer = document.getElementById('arabicScrollContainer');
+            const scrollContainer = document.getElementById('readingMain');
             if (scrollContainer) {
-              const containerRect = scrollContainer.getBoundingClientRect();
-              const wordRect = activeEl.getBoundingClientRect();
-              const preferredTopOffset = Math.min(110, Math.max(70, scrollContainer.clientHeight * 0.22));
-              const targetTop = scrollContainer.scrollTop
-                + (wordRect.top - containerRect.top)
-                - preferredTopOffset;
-              const maxScrollTop = Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight);
-              const clampedTop = Math.max(0, Math.min(targetTop, maxScrollTop));
+              if (targetIndex === 0) {
+                scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                const containerRect = scrollContainer.getBoundingClientRect();
+                const wordRect = activeEl.getBoundingClientRect();
+                const relativeTop = wordRect.top - containerRect.top;
+                const relativeBottom = wordRect.bottom - containerRect.top;
+                const viewH = scrollContainer.clientHeight;
+                const upperThreshold = Math.min(48, viewH * 0.12);
+                const lowerThreshold = viewH * 0.52;
 
-              scrollContainer.scrollTo({
-                top: clampedTop,
-                behavior: 'smooth'
-              });
+                // Keep top lines visible and only scroll once the active word leaves
+                // the comfortable upper reading band.
+                if (relativeTop < upperThreshold || relativeBottom > lowerThreshold) {
+                  const preferredTopOffset = Math.min(96, Math.max(40, viewH * 0.22));
+                  const targetTop = scrollContainer.scrollTop + relativeTop - preferredTopOffset;
+                  const maxScrollTop = Math.max(0, scrollContainer.scrollHeight - viewH);
+                  const clampedTop = Math.max(0, Math.min(targetTop, maxScrollTop));
+
+                  scrollContainer.scrollTo({
+                    top: clampedTop,
+                    behavior: 'smooth'
+                  });
+                }
+              }
             }
           }
           this.activeWordIndex = targetIndex;
@@ -1708,6 +1809,8 @@
         if (container) {
           container.querySelectorAll('.quran-word').forEach(w => w.classList.remove('active-word'));
         }
+        const readingMain = document.getElementById('readingMain');
+        if (readingMain) readingMain.scrollTop = 0;
         const scrollContainer = document.getElementById('arabicScrollContainer');
         if (scrollContainer) scrollContainer.scrollTop = 0;
       }
@@ -1748,7 +1851,28 @@
             if (slider) slider.value = savedSize;
             if (display) display.textContent = `${savedSize}px`;
           }
+          const savedAutoHide = localStorage.getItem('albayan_auto_hide_player');
+          if (savedAutoHide !== null) {
+            State.autoHidePlayer = savedAutoHide === 'true';
+          }
+          const savedDelay = parseInt(localStorage.getItem('albayan_auto_hide_delay') || '', 10);
+          if (!isNaN(savedDelay) && savedDelay >= 2000) {
+            State.autoHideDelay = savedDelay;
+          }
+          const savedTap = localStorage.getItem('albayan_tap_screen_player');
+          if (savedTap !== null) {
+            State.tapScreenTogglePlayer = savedTap === 'true';
+          }
         } catch (e) {}
+
+        const autoHideCheckbox = document.getElementById('toggleAutoHidePlayer');
+        if (autoHideCheckbox) autoHideCheckbox.checked = State.autoHidePlayer;
+        const delaySelect = document.getElementById('autoHideDelaySelect');
+        if (delaySelect) delaySelect.value = String(State.autoHideDelay);
+        const delayGroup = document.getElementById('autoHideDelayGroup');
+        if (delayGroup) delayGroup.classList.toggle('opacity-50', !State.autoHidePlayer);
+        const tapCheckbox = document.getElementById('toggleTapScreenPlayer');
+        if (tapCheckbox) tapCheckbox.checked = State.tapScreenTogglePlayer;
 
         this.renderSurahDropdown();
         this.renderRecitersList();
@@ -1757,7 +1881,59 @@
         this.applyTheme(State.theme);
         this.applyColorTheme(State.colorTheme);
         this.applyTypographyStyles();
+        this.setPlayerFolded(false);
         this.loadSurah(State.currentSurah, State.currentAyah, false);
+        this.scheduleAutoHide();
+      }
+
+      static cancelAutoHide() {
+        if (State.autoHideTimer) {
+          clearTimeout(State.autoHideTimer);
+          State.autoHideTimer = null;
+        }
+      }
+
+      static scheduleAutoHide() {
+        this.cancelAutoHide();
+        if (!State.autoHidePlayer || State.isPlayerFolded) return;
+        State.autoHideTimer = setTimeout(() => {
+          const settingsOpen = !document.getElementById('settingsModal')?.classList.contains('hidden');
+          const downloadOpen = !document.getElementById('downloadModal')?.classList.contains('hidden');
+          if (State.autoHidePlayer && !settingsOpen && !downloadOpen) {
+            this.setPlayerFolded(true);
+          }
+        }, State.autoHideDelay);
+      }
+
+      static setPlayerFolded(folded) {
+        State.isPlayerFolded = !!folded;
+        const footer = document.getElementById('audioFooter');
+        const fullPanel = document.getElementById('fullPlayerPanel');
+        const compactBar = document.getElementById('compactPlayerBar');
+        const compactTrack = document.getElementById('compactProgressTrack');
+        if (!footer || !fullPanel || !compactBar) return;
+
+        if (State.isPlayerFolded) {
+          this.cancelAutoHide();
+          footer.classList.remove('h-[40vh]', 'min-h-[250px]', 'max-h-[345px]', 'py-2.5', 'px-4', 'md:px-8');
+          footer.classList.add('py-2', 'px-3', 'md:px-6');
+          fullPanel.classList.add('hidden');
+          compactBar.classList.remove('hidden');
+          compactBar.classList.add('flex');
+          if (compactTrack) compactTrack.classList.remove('hidden');
+        } else {
+          footer.classList.remove('py-2', 'px-3', 'md:px-6');
+          footer.classList.add('h-[40vh]', 'min-h-[250px]', 'max-h-[345px]', 'py-2.5', 'px-4', 'md:px-8');
+          fullPanel.classList.remove('hidden');
+          compactBar.classList.add('hidden');
+          compactBar.classList.remove('flex');
+          if (compactTrack) compactTrack.classList.add('hidden');
+          this.scheduleAutoHide();
+        }
+      }
+
+      static togglePlayerFold() {
+        this.setPlayerFolded(!State.isPlayerFolded);
       }
 
       static renderFontPicker() {
@@ -2020,6 +2196,7 @@
 
       static renderLoopBadge() {
         const badge = document.getElementById('loopStatusBadge');
+        const compactLoopDot = document.getElementById('compactLoopDot');
         if (State.loopActive || State.repeatVerseActive) {
           badge.classList.remove('hidden');
           badge.classList.add('flex');
@@ -2030,12 +2207,17 @@
           badge.classList.add('hidden');
           badge.classList.remove('flex');
         }
+        if (compactLoopDot) {
+          compactLoopDot.classList.toggle('hidden', !State.loopActive);
+        }
       }
 
       static updateRepeatButton() {
         const btn = document.getElementById('repeatVerseBtn');
         const label = document.getElementById('repeatVerseLabel');
         const badge = document.getElementById('repeatVerseCountBadge');
+        const cBtn = document.getElementById('compactRepeatBtn');
+        const cBadge = document.getElementById('compactRepeatBadge');
         if (!btn || !label) return;
 
         btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-400', 'shadow-md');
@@ -2044,15 +2226,33 @@
           badge.classList.add('hidden');
           badge.classList.remove('flex');
         }
+        if (cBtn) {
+          cBtn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-400', 'shadow-md');
+          cBtn.classList.add('bg-zinc-800/90', 'text-indigo-300', 'border-indigo-900/50');
+        }
+        if (cBadge) {
+          cBadge.classList.add('hidden');
+          cBadge.classList.remove('flex');
+        }
 
         if (State.repeatVerseCount > 0) {
           btn.classList.remove('bg-zinc-800/90', 'text-indigo-300', 'border-indigo-900/50');
           btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-400', 'shadow-md');
           label.textContent = State.repeatVerseCount === 1 ? 'Repeat ∞' : `Repeat ${State.repeatVerseCount}×`;
+          const badgeTxt = State.repeatVerseCount === 1 ? '∞' : String(State.repeatVerseCount);
           if (badge) {
-            badge.textContent = State.repeatVerseCount === 1 ? '∞' : String(State.repeatVerseCount);
+            badge.textContent = badgeTxt;
             badge.classList.remove('hidden');
             badge.classList.add('flex');
+          }
+          if (cBtn) {
+            cBtn.classList.remove('bg-zinc-800/90', 'text-indigo-300', 'border-indigo-900/50');
+            cBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-400', 'shadow-md');
+          }
+          if (cBadge) {
+            cBadge.textContent = badgeTxt;
+            cBadge.classList.remove('hidden');
+            cBadge.classList.add('flex');
           }
         } else {
           label.textContent = 'Repeat';
@@ -2388,14 +2588,134 @@
           await this.refreshStorageStats();
         });
 
-        document.getElementById('arabicVerseContainer').addEventListener('click', (e) => {
-          const word = e.target.closest('.quran-word');
-          if (word && audioCtrl.audio.duration) {
-            const idx = parseInt(word.getAttribute('data-word-idx'), 10);
-            const total = document.querySelectorAll('.quran-word').length;
-            audioCtrl.seekTo((idx / total) * audioCtrl.audio.duration);
-          }
+        // Compact 1-Row Player Bar & Fold/Expand Controls
+        const compactPlayBtn = document.getElementById('compactPlayPauseBtn');
+        if (compactPlayBtn) compactPlayBtn.addEventListener('click', () => audioCtrl.togglePlay());
+        const compactPrevBtn = document.getElementById('compactPrevBtn');
+        if (compactPrevBtn) compactPrevBtn.addEventListener('click', () => document.getElementById('previousAyahBtn')?.click());
+        const compactNextBtn = document.getElementById('compactNextBtn');
+        if (compactNextBtn) compactNextBtn.addEventListener('click', () => document.getElementById('nextAyahBtn')?.click());
+        const compactRepeatBtn = document.getElementById('compactRepeatBtn');
+        if (compactRepeatBtn) compactRepeatBtn.addEventListener('click', () => document.getElementById('repeatVerseBtn')?.click());
+
+        const foldBtn = document.getElementById('foldPlayerBtn');
+        if (foldBtn) {
+          foldBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.setPlayerFolded(true);
+          });
+        }
+        const expandBtn = document.getElementById('expandPlayerBtn');
+        if (expandBtn) {
+          expandBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.setPlayerFolded(false);
+          });
+        }
+
+        // Reset auto-hide timer whenever the user interacts with the expanded player
+        const audioFooter = document.getElementById('audioFooter');
+        if (audioFooter) {
+          ['pointerdown', 'touchstart', 'input', 'click'].forEach((evt) => {
+            audioFooter.addEventListener(evt, () => {
+              if (!State.isPlayerFolded && State.autoHidePlayer) {
+                this.scheduleAutoHide();
+              }
+            }, { passive: true });
+          });
+        }
+
+        // Settings: Auto-Hide Player, Delay, and Tap-Screen Toggle
+        const autoHideToggle = document.getElementById('toggleAutoHidePlayer');
+        if (autoHideToggle) {
+          autoHideToggle.addEventListener('change', (e) => {
+            State.autoHidePlayer = e.target.checked;
+            try { localStorage.setItem('albayan_auto_hide_player', String(State.autoHidePlayer)); } catch (err) {}
+            const delayGroup = document.getElementById('autoHideDelayGroup');
+            if (delayGroup) delayGroup.classList.toggle('opacity-50', !State.autoHidePlayer);
+            if (State.autoHidePlayer) {
+              this.scheduleAutoHide();
+              UI.showToast("Auto-Hide Player On", "✨");
+            } else {
+              this.cancelAutoHide();
+              this.setPlayerFolded(false);
+              UI.showToast("Auto-Hide Player Off", "📌");
+            }
+          });
+        }
+
+        const autoHideDelaySelect = document.getElementById('autoHideDelaySelect');
+        if (autoHideDelaySelect) {
+          autoHideDelaySelect.addEventListener('change', (e) => {
+            const val = parseInt(e.target.value, 10) || 6000;
+            State.autoHideDelay = val;
+            try { localStorage.setItem('albayan_auto_hide_delay', String(val)); } catch (err) {}
+            if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+            UI.showToast(`Auto-Hide delay: ${val / 1000}s`, "⏱️");
+          });
+        }
+
+        const tapScreenToggle = document.getElementById('toggleTapScreenPlayer');
+        if (tapScreenToggle) {
+          tapScreenToggle.addEventListener('change', (e) => {
+            State.tapScreenTogglePlayer = e.target.checked;
+            try { localStorage.setItem('albayan_tap_screen_player', String(State.tapScreenTogglePlayer)); } catch (err) {}
+            UI.showToast(State.tapScreenTogglePlayer ? "Tap Screen Toggle On" : "Tap Screen Toggle Off", "👆");
+          });
+        }
+
+        // Restart auto-hide countdown when Settings or Download modal is closed
+        document.getElementById('closeSettingsBtn')?.addEventListener('click', () => {
+          if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
         });
+        document.getElementById('closeDownloadsBtn')?.addEventListener('click', () => {
+          if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+        });
+        document.getElementById('dismissModalBtn')?.addEventListener('click', () => {
+          if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+        });
+
+        // Smart Tap on Reading Screen to Show/Fold Player (distinguishes tap from scroll/selection)
+        const readingMain = document.getElementById('readingMain');
+        let tapStartX = 0;
+        let tapStartY = 0;
+        let tapStartTime = 0;
+        if (readingMain) {
+          readingMain.addEventListener('pointerdown', (e) => {
+            tapStartX = e.clientX;
+            tapStartY = e.clientY;
+            tapStartTime = Date.now();
+          }, { passive: true });
+
+          readingMain.addEventListener('click', (e) => {
+            const moved = Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY);
+            const elapsed = Date.now() - tapStartTime;
+            const hasSelection = !!(window.getSelection && window.getSelection().toString().trim());
+            const surahListOpen = !document.getElementById('surahResultsList')?.classList.contains('hidden');
+            if (moved > 12 || elapsed > 500 || hasSelection || surahListOpen) return;
+
+            const clickedWord = e.target.closest('.quran-word');
+            if (State.isPlayerFolded) {
+              if (State.tapScreenTogglePlayer) {
+                this.setPlayerFolded(false);
+              }
+              return;
+            }
+
+            // When player is expanded: tapping an Arabic word seeks to that word;
+            // tapping anywhere else on the reading screen folds the player into 1 compact row.
+            if (clickedWord && audioCtrl.audio.duration) {
+              const idx = parseInt(clickedWord.getAttribute('data-word-idx'), 10);
+              const total = document.querySelectorAll('.quran-word').length;
+              audioCtrl.seekTo((idx / total) * audioCtrl.audio.duration);
+              return;
+            }
+
+            if (State.tapScreenTogglePlayer) {
+              this.setPlayerFolded(true);
+            }
+          });
+        }
       }
 
       static async downloadWholeSurah(surahNumber) {
@@ -2523,8 +2843,10 @@
           const pct = (audioCtrl.audio.currentTime / audioCtrl.audio.duration) * 100;
           const fillEl = document.getElementById('progressBarFill');
           const thumbEl = document.getElementById('progressBarThumb');
+          const compactFillEl = document.getElementById('compactProgressFill');
           if (fillEl) fillEl.style.width = `${pct}%`;
           if (thumbEl) thumbEl.style.left = `${pct}%`;
+          if (compactFillEl) compactFillEl.style.width = `${pct}%`;
         }
       }
     });
