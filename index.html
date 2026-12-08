@@ -227,6 +227,13 @@
     input[type=range]::-webkit-slider-thumb:hover {
       transform: scale(1.2);
     }
+
+    .hold-btn {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
   </style>
 </head>
 <body class="theme-indigo bg-slate-950 text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden transition-colors duration-200">
@@ -318,6 +325,12 @@
       <div id="compactProgressFill" class="h-full bg-gradient-to-r from-indigo-500 to-violet-400 w-0 transition-all duration-100"></div>
     </div>
 
+    <!-- Floating Compact Range Status Pill (shown when player is folded & range is pending/active) -->
+    <div id="compactRangePill" class="hidden absolute -top-7 left-1/2 -translate-x-1/2 items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/70 text-emerald-200 font-sans text-[11px] font-semibold shadow-lg z-40 whitespace-nowrap">
+      <span id="compactRangePillText">🔁 Ayah 1–3</span>
+      <button id="compactRangeClearBtn" type="button" title="Clear Ayah Range" class="hover:text-white font-bold ml-0.5 px-1">✕</button>
+    </div>
+
     <!-- Folded 1-Row Compact Player Bar -->
     <div id="compactPlayerBar" class="hidden max-w-3xl w-full mx-auto items-center justify-between gap-2 py-0.5">
       <!-- Compact Repeat -->
@@ -326,9 +339,10 @@
         <span id="compactRepeatBadge" class="hidden min-w-4 h-4 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold items-center justify-center">∞</span>
       </button>
 
-      <!-- Compact Previous -->
-      <button id="compactPrevBtn" title="Previous Ayah" aria-label="Previous Ayah" class="h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
+      <!-- Compact Previous (Tap: Previous Ayah | Hold: Set Range Start) -->
+      <button id="compactPrevBtn" title="Tap: Previous Ayah • Hold: Set Start Ayah" aria-label="Previous Ayah or Hold for Range Start" class="hold-btn relative h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        <span id="compactPrevRangeBadge" class="hidden absolute -top-1.5 -left-1 min-w-5 h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold items-center justify-center border border-emerald-300 shadow">1</span>
       </button>
 
       <!-- Compact Play/Pause -->
@@ -337,9 +351,10 @@
         <svg id="compactPauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
       </button>
 
-      <!-- Compact Next -->
-      <button id="compactNextBtn" title="Next Ayah" aria-label="Next Ayah" class="h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
+      <!-- Compact Next (Tap: Next Ayah | Hold: Set Range End & Repeat) -->
+      <button id="compactNextBtn" title="Tap: Next Ayah • Hold: Set End Ayah & Repeat" aria-label="Next Ayah or Hold for Range End" class="hold-btn relative h-10 flex-1 max-w-[78px] rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        <span id="compactNextRangeBadge" class="hidden absolute -top-1.5 -right-1 min-w-5 h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold items-center justify-center border border-emerald-300 shadow">5</span>
       </button>
 
       <!-- Expand Full Player Button -->
@@ -394,8 +409,8 @@
           <span class="text-xs font-mono font-bold text-indigo-400">Spd</span>
         </button>
 
-        <!-- A-B Loop Badge Floating Indicator -->
-        <div id="loopStatusBadge" class="hidden absolute -top-5 left-1/2 -translate-x-1/2 items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-950/70 border border-amber-700 text-amber-300 font-sans text-[10px] font-semibold shadow-sm z-30">
+        <!-- A-B Loop / Ayah Range Badge Floating Indicator -->
+        <div id="loopStatusBadge" class="hidden absolute -top-5 left-1/2 -translate-x-1/2 items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-950/85 border border-amber-700 text-amber-200 font-sans text-[10px] font-semibold shadow-sm z-30 whitespace-nowrap">
           <span>🔁 Loop Active</span>
           <button id="badgeClearLoopBtn" class="hover:text-white font-bold ml-1">✕</button>
         </div>
@@ -409,12 +424,13 @@
           <span id="repeatVerseCountBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold items-center justify-center border border-indigo-300">1</span>
         </button>
 
-        <button id="stopRepeatBtn" title="Stop Repeat" aria-label="Stop Repeat" class="h-9 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-red-900/50 text-red-300 flex items-center justify-center gap-1 text-[11px] font-semibold shadow-sm transition active:scale-95">
+        <button id="stopRepeatBtn" title="Stop Repeat / Clear Ayah Range" aria-label="Stop Repeat" class="h-9 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-red-900/50 text-red-300 flex items-center justify-center gap-1 text-[11px] font-semibold shadow-sm transition active:scale-95">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>
         </button>
 
-        <button id="previousAyahBtn" title="Previous Ayah" aria-label="Previous Ayah" class="h-9 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
+        <button id="previousAyahBtn" title="Tap: Previous Ayah • Hold: Set Start Ayah for Range Repeat" aria-label="Previous Ayah or Hold for Range Start" class="hold-btn relative h-9 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
           <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+          <span id="prevRangeBadge" class="hidden absolute -top-1.5 -left-1 min-w-5 h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold items-center justify-center border border-emerald-300 shadow">1</span>
         </button>
 
         <button id="playPauseBtn" aria-label="Play or Pause" class="h-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 transition active:scale-95 border border-indigo-300/40">
@@ -422,8 +438,9 @@
           <svg id="pauseIcon" class="w-5 h-5 sm:w-6 sm:h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
         </button>
 
-        <button id="nextAyahBtn" title="Next Ayah" aria-label="Next Ayah" class="h-9 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
+        <button id="nextAyahBtn" title="Tap: Next Ayah • Hold: Set End Ayah & Repeat Range" aria-label="Next Ayah or Hold for Range End" class="hold-btn relative h-9 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-indigo-900/50 text-indigo-300 flex items-center justify-center shadow-sm transition active:scale-95">
           <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          <span id="nextRangeBadge" class="hidden absolute -top-1.5 -right-1 min-w-5 h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold items-center justify-center border border-emerald-300 shadow">5</span>
         </button>
       </div>
 
@@ -911,6 +928,10 @@
       tapScreenTogglePlayer: true,
       isPlayerFolded: false,
       autoHideTimer: null,
+      ayahRangeStart: null,
+      ayahRangeEnd: null,
+      ayahRangeSurah: null,
+      ayahRangeActive: false,
     };
 
     class StorageManager {
@@ -1225,6 +1246,17 @@
       }
 
       static getNextPosition(surah, ayah) {
+        if (
+          State.ayahRangeActive &&
+          State.ayahRangeSurah === surah &&
+          State.ayahRangeStart !== null &&
+          State.ayahRangeEnd !== null
+        ) {
+          if (ayah >= State.ayahRangeEnd || ayah < State.ayahRangeStart) {
+            return { surah, ayah: State.ayahRangeStart };
+          }
+          return { surah, ayah: ayah + 1 };
+        }
         const surahInfo = SURAH_LIST.find(s => s.number === surah);
         if (!surahInfo) return null;
         if (ayah < surahInfo.numberOfAyahs) return { surah, ayah: ayah + 1 };
@@ -1600,6 +1632,20 @@
           return;
         }
 
+        if (
+          State.ayahRangeActive &&
+          State.ayahRangeSurah === State.currentSurah &&
+          State.ayahRangeStart !== null &&
+          State.ayahRangeEnd !== null
+        ) {
+          if (State.currentAyah >= State.ayahRangeEnd || State.currentAyah < State.ayahRangeStart) {
+            UI.selectAyah(State.ayahRangeStart, true);
+          } else {
+            UI.selectAyah(State.currentAyah + 1, true);
+          }
+          return;
+        }
+
         const surahInfo = SURAH_LIST.find(s => s.number === State.currentSurah);
         if (State.currentAyah < surahInfo.numberOfAyahs) {
           UI.selectAyah(State.currentAyah + 1, true);
@@ -1931,6 +1977,7 @@
           if (compactTrack) compactTrack.classList.add('hidden');
           this.scheduleAutoHide();
         }
+        this.renderLoopBadge();
       }
 
       static togglePlayerFold() {
@@ -2095,6 +2142,9 @@
       }
 
       static async loadSurah(surahNumber, targetAyah = 1, autoPlay = false) {
+        if (State.ayahRangeSurah !== null && State.ayahRangeSurah !== surahNumber) {
+          this.clearAyahRange(true);
+        }
         State.currentSurah = surahNumber;
         const surahInfo = SURAH_LIST.find(s => s.number === surahNumber);
         const safeAyah = Math.max(1, Math.min(parseInt(targetAyah, 10) || 1, surahInfo.numberOfAyahs));
@@ -2195,21 +2245,150 @@
 
       static updateOfflineIndicator(isOffline) {}
 
+      static setRangeStartFromCurrent() {
+        State.ayahRangeSurah = State.currentSurah;
+        State.ayahRangeStart = State.currentAyah;
+        if (State.ayahRangeEnd !== null && State.ayahRangeEnd < State.ayahRangeStart) {
+          State.ayahRangeEnd = null;
+          State.ayahRangeActive = false;
+        }
+        this.updateRangeArrows();
+        this.renderLoopBadge();
+        this.showToast(`Start: Ayah ${State.ayahRangeStart} — Now go to end Ayah & hold ›`, "📌");
+      }
+
+      static setRangeEndFromCurrent() {
+        if (State.ayahRangeStart === null || State.ayahRangeSurah !== State.currentSurah) {
+          State.ayahRangeSurah = State.currentSurah;
+          State.ayahRangeStart = 1;
+        }
+        let startAyah = State.ayahRangeStart;
+        let endAyah = State.currentAyah;
+        if (endAyah < startAyah) {
+          [startAyah, endAyah] = [endAyah, startAyah];
+        }
+
+        State.ayahRangeStart = startAyah;
+        State.ayahRangeEnd = endAyah;
+        State.ayahRangeActive = true;
+
+        // Avoid conflicting with single-ayah infinite repeat or A-B timestamp loop
+        State.loopActive = false;
+        if (State.repeatVerseCount === 1) {
+          State.repeatVerseCount = 0;
+          State.repeatVerseActive = false;
+          State.repeatVerseCompleted = 0;
+          this.updateRepeatButton();
+        }
+
+        this.updateRangeArrows();
+        this.renderLoopBadge();
+        this.showToast(`Repeating Ayah ${startAyah}–${endAyah}`, "🔁");
+        this.selectAyah(startAyah, true);
+      }
+
+      static clearAyahRange(silent = false) {
+        const hadRange = State.ayahRangeStart !== null || State.ayahRangeEnd !== null || State.ayahRangeActive;
+        State.ayahRangeStart = null;
+        State.ayahRangeEnd = null;
+        State.ayahRangeSurah = null;
+        State.ayahRangeActive = false;
+        this.updateRangeArrows();
+        this.renderLoopBadge();
+        if (!silent && hadRange) {
+          this.showToast("Ayah range cleared", "⏹️");
+        }
+      }
+
+      static updateRangeArrows() {
+        const hasStart = State.ayahRangeStart !== null && State.ayahRangeSurah === State.currentSurah;
+        const hasEnd = State.ayahRangeEnd !== null && State.ayahRangeSurah === State.currentSurah;
+
+        const prevBtns = [document.getElementById('previousAyahBtn'), document.getElementById('compactPrevBtn')];
+        const prevBadges = [document.getElementById('prevRangeBadge'), document.getElementById('compactPrevRangeBadge')];
+        prevBtns.forEach(btn => {
+          if (!btn) return;
+          btn.classList.toggle('border-emerald-400', hasStart);
+          btn.classList.toggle('bg-emerald-950/60', hasStart);
+          btn.classList.toggle('text-emerald-200', hasStart);
+          btn.classList.toggle('border-indigo-900/50', !hasStart);
+          btn.classList.toggle('bg-zinc-800/90', !hasStart);
+          btn.classList.toggle('text-indigo-300', !hasStart);
+        });
+        prevBadges.forEach(b => {
+          if (!b) return;
+          b.textContent = hasStart ? String(State.ayahRangeStart) : '';
+          b.classList.toggle('hidden', !hasStart);
+          b.classList.toggle('flex', hasStart);
+        });
+
+        const nextBtns = [document.getElementById('nextAyahBtn'), document.getElementById('compactNextBtn')];
+        const nextBadges = [document.getElementById('nextRangeBadge'), document.getElementById('compactNextRangeBadge')];
+        nextBtns.forEach(btn => {
+          if (!btn) return;
+          btn.classList.toggle('border-emerald-400', hasEnd);
+          btn.classList.toggle('bg-emerald-950/60', hasEnd);
+          btn.classList.toggle('text-emerald-200', hasEnd);
+          btn.classList.toggle('border-indigo-900/50', !hasEnd);
+          btn.classList.toggle('bg-zinc-800/90', !hasEnd);
+          btn.classList.toggle('text-indigo-300', !hasEnd);
+        });
+        nextBadges.forEach(b => {
+          if (!b) return;
+          b.textContent = hasEnd ? String(State.ayahRangeEnd) : '';
+          b.classList.toggle('hidden', !hasEnd);
+          b.classList.toggle('flex', hasEnd);
+        });
+      }
+
       static renderLoopBadge() {
         const badge = document.getElementById('loopStatusBadge');
         const compactLoopDot = document.getElementById('compactLoopDot');
-        if (State.loopActive || State.repeatVerseActive) {
-          badge.classList.remove('hidden');
-          badge.classList.add('flex');
-          badge.querySelector('span:first-child').textContent = State.repeatVerseActive
-            ? (State.repeatVerseCount === 1 ? '🔁 Repeat Ayah ∞' : `🔁 Repeat Ayah ${State.repeatVerseCount}×`)
-            : '🔁 Loop Active';
-        } else {
-          badge.classList.add('hidden');
-          badge.classList.remove('flex');
+        const compactRangePill = document.getElementById('compactRangePill');
+        const compactRangePillText = document.getElementById('compactRangePillText');
+
+        const hasRangeActive = State.ayahRangeActive && State.ayahRangeSurah === State.currentSurah && State.ayahRangeStart !== null && State.ayahRangeEnd !== null;
+        const hasRangeStartOnly = !hasRangeActive && State.ayahRangeStart !== null && State.ayahRangeSurah === State.currentSurah;
+
+        let statusText = '';
+        if (hasRangeActive) {
+          const perAyahSuffix = State.repeatVerseCount > 1 ? ` (${State.repeatVerseCount}× each)` : '';
+          statusText = `🔁 Ayah ${State.ayahRangeStart}–${State.ayahRangeEnd}${perAyahSuffix}`;
+        } else if (hasRangeStartOnly) {
+          statusText = `📌 Start: Ayah ${State.ayahRangeStart} (Hold › for End)`;
+        } else if (State.repeatVerseActive) {
+          statusText = State.repeatVerseCount === 1 ? '🔁 Repeat Ayah ∞' : `🔁 Repeat Ayah ${State.repeatVerseCount}×`;
+        } else if (State.loopActive) {
+          statusText = '🔁 Loop Active';
         }
+
+        if (badge) {
+          if (statusText) {
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+            badge.querySelector('span:first-child').textContent = statusText;
+          } else {
+            badge.classList.add('hidden');
+            badge.classList.remove('flex');
+          }
+        }
+
+        if (compactRangePill && compactRangePillText) {
+          const showCompactPill = State.isPlayerFolded && (hasRangeActive || hasRangeStartOnly);
+          if (showCompactPill) {
+            compactRangePillText.textContent = hasRangeActive
+              ? `🔁 Ayah ${State.ayahRangeStart}–${State.ayahRangeEnd}${State.repeatVerseCount > 1 ? ` (${State.repeatVerseCount}×)` : ''}`
+              : `📌 Start: Ayah ${State.ayahRangeStart} (Hold ›)`;
+            compactRangePill.classList.remove('hidden');
+            compactRangePill.classList.add('flex');
+          } else {
+            compactRangePill.classList.add('hidden');
+            compactRangePill.classList.remove('flex');
+          }
+        }
+
         if (compactLoopDot) {
-          compactLoopDot.classList.toggle('hidden', !State.loopActive);
+          compactLoopDot.classList.toggle('hidden', !(State.loopActive || hasRangeActive));
         }
       }
 
@@ -2318,8 +2497,96 @@
           }
         };
 
-        document.getElementById('previousAyahBtn').addEventListener('click', () => navigateAyah(-1));
-        document.getElementById('nextAyahBtn').addEventListener('click', () => navigateAyah(1));
+        const bindTapOrHold = (el, { onTap, onHold, holdMs = 520 }) => {
+          if (!el) return;
+          let timer = null;
+          let didHold = false;
+          let isDown = false;
+          let startX = 0;
+          let startY = 0;
+          let suppressNextClick = false;
+
+          const cancel = () => {
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+            }
+            isDown = false;
+          };
+
+          el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+          el.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            isDown = true;
+            didHold = false;
+            startX = e.clientX;
+            startY = e.clientY;
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => {
+              if (!isDown) return;
+              didHold = true;
+              suppressNextClick = true;
+              isDown = false;
+              timer = null;
+              if (navigator.vibrate) {
+                try { navigator.vibrate(35); } catch (err) {}
+              }
+              onHold();
+              setTimeout(() => { suppressNextClick = false; }, 400);
+            }, holdMs);
+          });
+
+          el.addEventListener('pointermove', (e) => {
+            if (!isDown) return;
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 15) {
+              cancel();
+            }
+          }, { passive: true });
+
+          el.addEventListener('pointerup', () => {
+            if (isDown && !didHold) {
+              cancel();
+              suppressNextClick = true;
+              onTap();
+              setTimeout(() => { suppressNextClick = false; }, 350);
+            } else {
+              cancel();
+            }
+          });
+
+          el.addEventListener('pointercancel', cancel);
+          el.addEventListener('pointerleave', cancel);
+
+          el.addEventListener('click', (e) => {
+            if (suppressNextClick) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            onTap();
+          });
+        };
+
+        // Left Arrow (Tap: Previous Ayah | Press & Hold: Set Range Start Ayah)
+        bindTapOrHold(document.getElementById('previousAyahBtn'), {
+          onTap: () => navigateAyah(-1),
+          onHold: () => this.setRangeStartFromCurrent(),
+        });
+        bindTapOrHold(document.getElementById('compactPrevBtn'), {
+          onTap: () => navigateAyah(-1),
+          onHold: () => this.setRangeStartFromCurrent(),
+        });
+
+        // Right Arrow (Tap: Next Ayah | Press & Hold: Set Range End Ayah & Start Repeat)
+        bindTapOrHold(document.getElementById('nextAyahBtn'), {
+          onTap: () => navigateAyah(1),
+          onHold: () => this.setRangeEndFromCurrent(),
+        });
+        bindTapOrHold(document.getElementById('compactNextBtn'), {
+          onTap: () => navigateAyah(1),
+          onHold: () => this.setRangeEndFromCurrent(),
+        });
 
         const speedDownBtn = document.getElementById('speedDownBtn');
         if (speedDownBtn) {
@@ -2377,9 +2644,10 @@
             State.repeatVerseActive = false;
             State.repeatVerseCount = 0;
             State.repeatVerseCompleted = 0;
+            UI.clearAyahRange(true);
             UI.updateRepeatButton();
             UI.renderLoopBadge();
-            UI.showToast("Repeat Stopped", "⏹️");
+            UI.showToast("Repeat & Range Stopped", "⏹️");
           });
         }
 
@@ -2408,6 +2676,7 @@
           State.repeatVerseActive = false;
           State.repeatVerseCount = 0;
           State.repeatVerseCompleted = 0;
+          UI.clearAyahRange(true);
           UI.updateRepeatButton();
           const repBtn = document.getElementById('repeatVerseBtn');
           if (repBtn) {
@@ -2417,8 +2686,16 @@
           UI.updatePointLabels();
           audioCtrl.updateLoopMarkers();
           UI.renderLoopBadge();
-          UI.showToast("Loop cleared", "🗑");
+          UI.showToast("Loop & Range cleared", "🗑");
         });
+
+        const compactRangeClearBtn = document.getElementById('compactRangeClearBtn');
+        if (compactRangeClearBtn) {
+          compactRangeClearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            UI.clearAyahRange(false);
+          });
+        }
 
         const progressBar = document.getElementById('audioProgressBar');
         if (progressBar) {
@@ -2592,10 +2869,6 @@
         // Compact 1-Row Player Bar & Fold/Expand Controls
         const compactPlayBtn = document.getElementById('compactPlayPauseBtn');
         if (compactPlayBtn) compactPlayBtn.addEventListener('click', () => audioCtrl.togglePlay());
-        const compactPrevBtn = document.getElementById('compactPrevBtn');
-        if (compactPrevBtn) compactPrevBtn.addEventListener('click', () => document.getElementById('previousAyahBtn')?.click());
-        const compactNextBtn = document.getElementById('compactNextBtn');
-        if (compactNextBtn) compactNextBtn.addEventListener('click', () => document.getElementById('nextAyahBtn')?.click());
         const compactRepeatBtn = document.getElementById('compactRepeatBtn');
         if (compactRepeatBtn) compactRepeatBtn.addEventListener('click', () => document.getElementById('repeatVerseBtn')?.click());
 
