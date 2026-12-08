@@ -520,6 +520,23 @@
             </div>
           </div>
 
+          <!-- Surah Playlist Manager Entry -->
+          <div class="space-y-2">
+            <button id="openPlaylistBtn" type="button" class="w-full p-3.5 rounded-xl bg-emerald-950/35 hover:bg-emerald-900/40 border border-emerald-700/50 text-left flex items-center justify-between gap-3 transition shadow-sm active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>🎵</span>
+                  <span>Surah Playlist (সূরা প্লেলিস্ট)</span>
+                </div>
+                <p class="text-xs text-emerald-200/80 mt-0.5">Select multiple Surahs & custom Ayah ranges to play in order</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsPlaylistStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-600/30 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold">0 items</span>
+                <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+          </div>
+
           <!-- Color Theme Selector -->
           <div class="space-y-2 pt-1">
             <label class="block font-semibold text-zinc-200">Color Theme</label>
@@ -711,6 +728,93 @@
       <div class="pt-4 border-t border-indigo-900/40 flex justify-between items-center mt-3">
         <button id="clearAllStorageBtn" class="text-xs text-rose-400 hover:text-rose-300 font-medium">Clear All Offline Data</button>
         <button id="dismissModalBtn" class="px-4 py-2 bg-zinc-800 text-zinc-200 rounded-lg text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Surah Playlist Modal -->
+  <div id="playlistModal" class="hidden fixed inset-0 z-50 overflow-hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-zinc-900 w-full max-w-xl rounded-2xl shadow-2xl border border-emerald-800/50 p-4 sm:p-5 max-h-[90vh] flex flex-col gap-3">
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-2.5 border-b border-zinc-800 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎵</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Surah Playlist (সূরা প্লেলিস্ট)</h2>
+            <p class="text-[11px] text-slate-400">Add full Surahs or custom Ayah ranges (even multiple parts of the same Surah)</p>
+          </div>
+        </div>
+        <button id="closePlaylistBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Playlist Selector + New/Delete -->
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="playlistSelect" class="flex-1 bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white font-medium focus:ring-2 focus:ring-emerald-500"></select>
+        <button id="newPlaylistBtn" type="button" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-emerald-700/60 text-emerald-300 text-xs font-semibold transition active:scale-95 whitespace-nowrap">+ New</button>
+        <button id="deletePlaylistBtn" type="button" title="Delete Playlist" class="px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-rose-950/60 border border-rose-900/50 text-rose-300 text-xs font-semibold transition active:scale-95">🗑</button>
+      </div>
+
+      <!-- Add Surah / Ayah Range Card -->
+      <div class="p-3 rounded-xl bg-zinc-950/75 border border-indigo-900/40 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-zinc-200">Add Surah or Ayahs</span>
+          <div class="flex items-center gap-1 bg-zinc-900 p-0.5 rounded-lg border border-zinc-800">
+            <button id="plModeFullBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white transition">Full Surah</button>
+            <button id="plModeRangeBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition">Ayah Range</button>
+          </div>
+        </div>
+
+        <select id="playlistSurahSelect" class="w-full bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white focus:ring-2 focus:ring-emerald-500"></select>
+
+        <div id="plRangeInputsRow" class="grid grid-cols-2 gap-2 items-center">
+          <div class="flex items-center gap-1.5 bg-zinc-800/90 border border-indigo-900/40 rounded-lg px-2.5 py-1.5">
+            <label for="plStartAyah" class="text-[11px] text-slate-400 shrink-0">From Ayah</label>
+            <input type="number" id="plStartAyah" min="1" value="1" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-center text-white font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-zinc-800/90 border border-indigo-900/40 rounded-lg px-2.5 py-1.5">
+            <label for="plEndAyah" class="text-[11px] text-slate-400 shrink-0">To Ayah</label>
+            <input type="number" id="plEndAyah" min="1" value="7" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-center text-white font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <button id="addPlaylistItemBtn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm active:scale-[0.99]">
+          + Add to Playlist (প্লেলিস্টে যোগ করুন)
+        </button>
+      </div>
+
+      <!-- Playback Order, Loop & Play/Stop Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-800/70 border border-indigo-900/40 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="playlistOrderSelect" class="bg-zinc-900 border border-indigo-900/50 rounded-lg px-2 py-1.5 text-xs text-white focus:ring-2 focus:ring-emerald-500">
+            <option value="in-order" selected>In Order (ক্রমানুসারে)</option>
+            <option value="shuffle">Shuffle (এলোমেলো)</option>
+          </select>
+          <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer select-none">
+            <input type="checkbox" id="playlistLoopToggle" checked class="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer" />
+            <span>Loop</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="playPlaylistBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow transition active:scale-95 flex items-center gap-1">
+            <span>▶</span>
+            <span>Play</span>
+          </button>
+          <button id="stopPlaylistBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-rose-950/60 border border-rose-800/60 text-rose-300 text-xs font-semibold transition active:scale-95">
+            ■ Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Playlist Items Queue -->
+      <div class="flex-1 min-h-0 flex flex-col">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Playlist Queue (<span id="playlistItemCountLabel">0</span>)
+          </h3>
+          <button id="clearPlaylistItemsBtn" type="button" class="text-[11px] text-rose-400 hover:text-rose-300">Clear Items</button>
+        </div>
+        <div id="playlistItemsList" class="flex-1 min-h-[110px] max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
       </div>
     </div>
   </div>
@@ -932,6 +1036,14 @@
       ayahRangeEnd: null,
       ayahRangeSurah: null,
       ayahRangeActive: false,
+      playlists: [],
+      activePlaylistId: 'default',
+      playlistPlaying: false,
+      playlistOrder: 'in-order',
+      playlistLoop: true,
+      playlistQueue: [],
+      playlistQueuePos: 0,
+      playlistAddMode: 'full',
     };
 
     class StorageManager {
@@ -1234,6 +1346,443 @@
       }
     }
 
+    // Surah & Ayah Range Playlist Manager (persisted in localStorage,
+    // supports full Surahs, multiple partial ranges from the same or
+    // different Surahs, In-Order / Shuffle playback, and background prefetching).
+    class PlaylistManager {
+      static STORAGE_KEY = 'albayan_playlists_v1';
+
+      static load() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.playlists) && parsed.playlists.length > 0) {
+              State.playlists = parsed.playlists;
+              State.activePlaylistId = parsed.activePlaylistId || parsed.playlists[0].id;
+              State.playlistOrder = parsed.playlistOrder === 'shuffle' ? 'shuffle' : 'in-order';
+              State.playlistLoop = parsed.playlistLoop !== false;
+            }
+          }
+        } catch (e) {}
+
+        if (!State.playlists || State.playlists.length === 0) {
+          State.playlists = [{ id: 'default', name: 'My Playlist', items: [] }];
+          State.activePlaylistId = 'default';
+        }
+        if (!State.playlists.find(p => p.id === State.activePlaylistId)) {
+          State.activePlaylistId = State.playlists[0].id;
+        }
+      }
+
+      static save() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+            playlists: State.playlists,
+            activePlaylistId: State.activePlaylistId,
+            playlistOrder: State.playlistOrder,
+            playlistLoop: State.playlistLoop,
+          }));
+        } catch (e) {}
+      }
+
+      static getActivePlaylist() {
+        return State.playlists.find(p => p.id === State.activePlaylistId) || State.playlists[0];
+      }
+
+      static getCurrentItem() {
+        if (!State.playlistPlaying) return null;
+        const pl = this.getActivePlaylist();
+        if (!pl || !pl.items.length || !State.playlistQueue.length) return null;
+        const idx = State.playlistQueue[State.playlistQueuePos];
+        return pl.items[idx] || null;
+      }
+
+      static getCurrentItemIndex() {
+        if (!State.playlistPlaying || !State.playlistQueue.length) return -1;
+        return State.playlistQueue[State.playlistQueuePos] ?? -1;
+      }
+
+      static buildQueue(itemCount, startIndex = 0) {
+        const indices = Array.from({ length: itemCount }, (_, i) => i);
+        if (State.playlistOrder === 'shuffle') {
+          const remaining = indices.filter(i => i !== startIndex);
+          for (let i = remaining.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+          }
+          return [startIndex, ...remaining];
+        }
+        return indices;
+      }
+
+      static getNextPosition(surah, ayah) {
+        if (!State.playlistPlaying) return null;
+        const pl = this.getActivePlaylist();
+        if (!pl || !pl.items.length || !State.playlistQueue.length) return null;
+        const curItem = this.getCurrentItem();
+        if (!curItem) return null;
+
+        if (surah === curItem.surah && ayah >= curItem.startAyah && ayah < curItem.endAyah) {
+          return { surah, ayah: ayah + 1 };
+        }
+
+        let nextPos = State.playlistQueuePos + 1;
+        if (nextPos >= State.playlistQueue.length) {
+          if (!State.playlistLoop) return null;
+          nextPos = 0;
+        }
+        const nextItem = pl.items[State.playlistQueue[nextPos]];
+        if (!nextItem) return null;
+        return { surah: nextItem.surah, ayah: nextItem.startAyah };
+      }
+
+      static start(startIndex = 0) {
+        const pl = this.getActivePlaylist();
+        if (!pl || pl.items.length === 0) {
+          UI.showToast("Add at least 1 Surah or Ayah range first!", "⚠️");
+          return;
+        }
+        const safeStart = Math.max(0, Math.min(startIndex, pl.items.length - 1));
+        State.playlistQueue = this.buildQueue(pl.items.length, safeStart);
+        State.playlistQueuePos = State.playlistOrder === 'shuffle' ? 0 : safeStart;
+        State.playlistPlaying = true;
+
+        // Disable conflicting loop modes so playlist flows cleanly
+        State.loopActive = false;
+        UI.clearAyahRange(true);
+        if (State.repeatVerseCount === 1) {
+          State.repeatVerseCount = 0;
+          State.repeatVerseActive = false;
+          State.repeatVerseCompleted = 0;
+          UI.updateRepeatButton();
+        }
+
+        this.playQueuePosition(State.playlistQueuePos, true);
+        this.renderModal();
+        UI.renderLoopBadge();
+        const item = this.getCurrentItem();
+        const surahInfo = SURAH_LIST.find(s => s.number === item.surah);
+        UI.showToast(`Playlist: ${surahInfo ? surahInfo.name : 'Surah ' + item.surah} (${item.startAyah}–${item.endAyah})`, "🎵");
+      }
+
+      static playQueuePosition(pos, autoPlay = true) {
+        const pl = this.getActivePlaylist();
+        if (!pl || !State.playlistQueue.length) return;
+        State.playlistQueuePos = pos;
+        const item = pl.items[State.playlistQueue[pos]];
+        if (!item) return;
+
+        if (State.currentSurah === item.surah && State.surahVersesData?.surahNumber === item.surah) {
+          UI.selectAyah(item.startAyah, autoPlay);
+        } else {
+          UI.selectSurah(item.surah, item.startAyah, autoPlay);
+        }
+        this.renderModal();
+        UI.renderLoopBadge();
+      }
+
+      static advanceOnEnded() {
+        const pl = this.getActivePlaylist();
+        const curItem = this.getCurrentItem();
+        if (!pl || !curItem) {
+          this.stop(true);
+          return false;
+        }
+
+        if (State.currentSurah === curItem.surah && State.currentAyah >= curItem.startAyah && State.currentAyah < curItem.endAyah) {
+          UI.selectAyah(State.currentAyah + 1, true);
+          return true;
+        }
+
+        let nextPos = State.playlistQueuePos + 1;
+        if (nextPos >= State.playlistQueue.length) {
+          if (State.playlistLoop) {
+            if (State.playlistOrder === 'shuffle') {
+              const randStart = Math.floor(Math.random() * pl.items.length);
+              State.playlistQueue = this.buildQueue(pl.items.length, randStart);
+            }
+            nextPos = 0;
+          } else {
+            this.stop(true);
+            State.userWantsPlaying = false;
+            BackgroundAudioKeepAlive.stop();
+            MediaSessionManager.updatePlaybackState(false);
+            audioCtrl.setPlayState(false);
+            UI.showToast("Playlist completed!", "🎉");
+            return true;
+          }
+        }
+
+        this.playQueuePosition(nextPos, true);
+        return true;
+      }
+
+      static stepDirection(direction, wasPlaying) {
+        const pl = this.getActivePlaylist();
+        const curItem = this.getCurrentItem();
+        if (!pl || !curItem) return false;
+
+        if (direction === 1) {
+          if (State.currentSurah === curItem.surah && State.currentAyah < curItem.endAyah) {
+            UI.selectAyah(State.currentAyah + 1, wasPlaying);
+            return true;
+          }
+          let nextPos = State.playlistQueuePos + 1;
+          if (nextPos >= State.playlistQueue.length) {
+            if (State.playlistLoop) nextPos = 0;
+            else {
+              UI.showToast("End of playlist.", "ℹ️");
+              return true;
+            }
+          }
+          this.playQueuePosition(nextPos, wasPlaying);
+          return true;
+        } else {
+          if (State.currentSurah === curItem.surah && State.currentAyah > curItem.startAyah) {
+            UI.selectAyah(State.currentAyah - 1, wasPlaying);
+            return true;
+          }
+          let prevPos = State.playlistQueuePos - 1;
+          if (prevPos < 0) {
+            if (State.playlistLoop) prevPos = State.playlistQueue.length - 1;
+            else {
+              UI.showToast("Start of playlist.", "ℹ️");
+              return true;
+            }
+          }
+          const prevItem = pl.items[State.playlistQueue[prevPos]];
+          State.playlistQueuePos = prevPos;
+          if (prevItem) {
+            if (State.currentSurah === prevItem.surah && State.surahVersesData?.surahNumber === prevItem.surah) {
+              UI.selectAyah(prevItem.endAyah, wasPlaying);
+            } else {
+              UI.selectSurah(prevItem.surah, prevItem.endAyah, wasPlaying);
+            }
+            this.renderModal();
+            UI.renderLoopBadge();
+          }
+          return true;
+        }
+      }
+
+      static stop(silent = false) {
+        const wasPlaying = State.playlistPlaying;
+        State.playlistPlaying = false;
+        State.playlistQueue = [];
+        State.playlistQueuePos = 0;
+        this.renderModal();
+        UI.renderLoopBadge();
+        if (!silent && wasPlaying) {
+          UI.showToast("Playlist stopped", "⏹️");
+        }
+      }
+
+      static addItem(surahNumber, startAyah, endAyah) {
+        const surahInfo = SURAH_LIST.find(s => s.number === surahNumber);
+        if (!surahInfo) return;
+        let s = Math.max(1, Math.min(parseInt(startAyah, 10) || 1, surahInfo.numberOfAyahs));
+        let e = Math.max(1, Math.min(parseInt(endAyah, 10) || surahInfo.numberOfAyahs, surahInfo.numberOfAyahs));
+        if (e < s) [s, e] = [e, s];
+
+        const pl = this.getActivePlaylist();
+        pl.items.push({ surah: surahNumber, startAyah: s, endAyah: e });
+        if (State.playlistPlaying) {
+          State.playlistQueue.push(pl.items.length - 1);
+        }
+        this.save();
+        this.renderModal();
+        UI.renderLoopBadge();
+        const isFull = s === 1 && e === surahInfo.numberOfAyahs;
+        UI.showToast(`Added ${surahInfo.name} (${isFull ? 'Full' : s + '–' + e})`, "➕");
+      }
+
+      static removeItem(index) {
+        const pl = this.getActivePlaylist();
+        if (!pl || index < 0 || index >= pl.items.length) return;
+        pl.items.splice(index, 1);
+        if (State.playlistPlaying) {
+          if (pl.items.length === 0) {
+            this.stop(true);
+          } else {
+            State.playlistQueue = this.buildQueue(pl.items.length, 0);
+            State.playlistQueuePos = Math.min(State.playlistQueuePos, State.playlistQueue.length - 1);
+          }
+        }
+        this.save();
+        this.renderModal();
+        UI.renderLoopBadge();
+      }
+
+      static moveItem(index, delta) {
+        const pl = this.getActivePlaylist();
+        const target = index + delta;
+        if (!pl || target < 0 || target >= pl.items.length) return;
+        [pl.items[index], pl.items[target]] = [pl.items[target], pl.items[index]];
+        if (State.playlistPlaying && State.playlistOrder === 'in-order') {
+          if (State.playlistQueuePos === index) State.playlistQueuePos = target;
+          else if (State.playlistQueuePos === target) State.playlistQueuePos = index;
+        }
+        this.save();
+        this.renderModal();
+        UI.renderLoopBadge();
+      }
+
+      static clearItems() {
+        const pl = this.getActivePlaylist();
+        if (!pl) return;
+        pl.items = [];
+        this.stop(true);
+        this.save();
+        this.renderModal();
+        UI.showToast("Playlist cleared", "🗑️");
+      }
+
+      static createPlaylist() {
+        const defaultName = `Playlist ${State.playlists.length + 1}`;
+        const name = (typeof prompt === 'function' ? prompt("Enter new playlist name:", defaultName) : defaultName) || '';
+        const clean = name.trim() || defaultName;
+        const id = 'pl_' + Date.now();
+        State.playlists.push({ id, name: clean, items: [] });
+        State.activePlaylistId = id;
+        this.stop(true);
+        this.save();
+        this.renderModal();
+        UI.showToast(`Created "${clean}"`, "🎵");
+      }
+
+      static deletePlaylist() {
+        if (State.playlists.length <= 1) {
+          this.clearItems();
+          return;
+        }
+        State.playlists = State.playlists.filter(p => p.id !== State.activePlaylistId);
+        State.activePlaylistId = State.playlists[0].id;
+        this.stop(true);
+        this.save();
+        this.renderModal();
+        UI.showToast("Playlist deleted", "🗑️");
+      }
+
+      static syncSurahRangeInputs() {
+        const surahSelect = document.getElementById('playlistSurahSelect');
+        const startInput = document.getElementById('plStartAyah');
+        const endInput = document.getElementById('plEndAyah');
+        const fullBtn = document.getElementById('plModeFullBtn');
+        const rangeBtn = document.getElementById('plModeRangeBtn');
+        if (!surahSelect || !startInput || !endInput) return;
+
+        const surahNum = parseInt(surahSelect.value, 10) || 1;
+        const surahInfo = SURAH_LIST.find(s => s.number === surahNum) || SURAH_LIST[0];
+        startInput.max = surahInfo.numberOfAyahs;
+        endInput.max = surahInfo.numberOfAyahs;
+
+        const isFull = State.playlistAddMode === 'full';
+        if (fullBtn && rangeBtn) {
+          fullBtn.className = isFull
+            ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white transition'
+            : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition';
+          rangeBtn.className = !isFull
+            ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white transition'
+            : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition';
+        }
+
+        if (isFull) {
+          startInput.value = 1;
+          endInput.value = surahInfo.numberOfAyahs;
+        } else {
+          const curStart = parseInt(startInput.value, 10) || 1;
+          const curEnd = parseInt(endInput.value, 10) || surahInfo.numberOfAyahs;
+          startInput.value = Math.max(1, Math.min(curStart, surahInfo.numberOfAyahs));
+          endInput.value = Math.max(1, Math.min(curEnd, surahInfo.numberOfAyahs));
+        }
+      }
+
+      static populateSurahOptions() {
+        const surahSelect = document.getElementById('playlistSurahSelect');
+        if (!surahSelect || surahSelect.options.length > 0) return;
+        surahSelect.innerHTML = SURAH_LIST.map(s =>
+          `<option value="${s.number}">${s.number}. ${s.name} — ${s.englishName} (${s.numberOfAyahs} Ayahs)</option>`
+        ).join('');
+        surahSelect.value = String(State.currentSurah || 1);
+        this.syncSurahRangeInputs();
+      }
+
+      static renderModal() {
+        const pl = this.getActivePlaylist();
+        const selectEl = document.getElementById('playlistSelect');
+        if (selectEl) {
+          selectEl.innerHTML = State.playlists.map(p =>
+            `<option value="${p.id}" ${p.id === State.activePlaylistId ? 'selected' : ''}>${p.name} (${p.items.length})</option>`
+          ).join('');
+        }
+
+        const orderEl = document.getElementById('playlistOrderSelect');
+        if (orderEl) orderEl.value = State.playlistOrder;
+        const loopEl = document.getElementById('playlistLoopToggle');
+        if (loopEl) loopEl.checked = State.playlistLoop;
+
+        const countEl = document.getElementById('playlistItemCountLabel');
+        if (countEl) countEl.textContent = String(pl ? pl.items.length : 0);
+
+        const settingsBadge = document.getElementById('settingsPlaylistStatusBadge');
+        if (settingsBadge) {
+          if (State.playlistPlaying) {
+            settingsBadge.textContent = `▶ ${State.playlistQueuePos + 1}/${State.playlistQueue.length}`;
+            settingsBadge.classList.add('bg-emerald-600', 'text-white');
+            settingsBadge.classList.remove('bg-emerald-600/30', 'text-emerald-200');
+          } else {
+            const count = pl ? pl.items.length : 0;
+            settingsBadge.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+            settingsBadge.classList.remove('bg-emerald-600', 'text-white');
+            settingsBadge.classList.add('bg-emerald-600/30', 'text-emerald-200');
+          }
+        }
+
+        const listEl = document.getElementById('playlistItemsList');
+        if (!listEl) return;
+        if (!pl || pl.items.length === 0) {
+          listEl.innerHTML = `
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-dashed border-zinc-800 text-center text-xs text-slate-400">
+              No Surahs or Ayah ranges added yet.<br/>Select a Surah above and tap <strong class="text-emerald-300">+ Add to Playlist</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const activeIdx = this.getCurrentItemIndex();
+        listEl.innerHTML = pl.items.map((item, idx) => {
+          const surahInfo = SURAH_LIST.find(s => s.number === item.surah) || { name: `Surah ${item.surah}`, numberOfAyahs: item.endAyah };
+          const isFull = item.startAyah === 1 && item.endAyah === surahInfo.numberOfAyahs;
+          const ayahCount = item.endAyah - item.startAyah + 1;
+          const rangeLabel = isFull
+            ? `Full Surah (1–${surahInfo.numberOfAyahs})`
+            : (item.startAyah === item.endAyah ? `Ayah ${item.startAyah}` : `Ayah ${item.startAyah}–${item.endAyah} (${ayahCount} v.)`);
+          const isCurrent = idx === activeIdx;
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${isCurrent ? 'bg-emerald-950/50 border-emerald-500/70' : 'bg-zinc-800/80 border-zinc-700/60'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 ${isCurrent ? 'bg-emerald-500 text-white' : 'bg-zinc-900 text-indigo-300'}">
+                  ${isCurrent ? '▶' : idx + 1}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-semibold text-white truncate">${item.surah}. ${surahInfo.name}</div>
+                  <div class="text-[11px] ${isCurrent ? 'text-emerald-300' : 'text-slate-400'} truncate">${rangeLabel}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-pl-action="play" data-idx="${idx}" title="Play from here" class="w-7 h-7 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs flex items-center justify-center transition">▶</button>
+                <button type="button" data-pl-action="up" data-idx="${idx}" title="Move Up" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-700 disabled:opacity-30 text-slate-300 text-xs flex items-center justify-center transition">↑</button>
+                <button type="button" data-pl-action="down" data-idx="${idx}" title="Move Down" ${idx === pl.items.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-700 disabled:opacity-30 text-slate-300 text-xs flex items-center justify-center transition">↓</button>
+                <button type="button" data-pl-action="remove" data-idx="${idx}" title="Remove" class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-rose-900/70 text-rose-400 text-xs flex items-center justify-center transition">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     // Preloads upcoming Ayahs into memory so track transitions in the
     // background happen synchronously with 0ms network/IndexedDB gap.
     class AudioPrefetcher {
@@ -1246,6 +1795,9 @@
       }
 
       static getNextPosition(surah, ayah) {
+        if (State.playlistPlaying) {
+          return PlaylistManager.getNextPosition(surah, ayah);
+        }
         if (
           State.ayahRangeActive &&
           State.ayahRangeSurah === surah &&
@@ -1632,6 +2184,10 @@
           return;
         }
 
+        if (State.playlistPlaying) {
+          if (PlaylistManager.advanceOnEnded()) return;
+        }
+
         if (
           State.ayahRangeActive &&
           State.ayahRangeSurah === State.currentSurah &&
@@ -1921,6 +2477,10 @@
         const tapCheckbox = document.getElementById('toggleTapScreenPlayer');
         if (tapCheckbox) tapCheckbox.checked = State.tapScreenTogglePlayer;
 
+        PlaylistManager.load();
+        PlaylistManager.populateSurahOptions();
+        PlaylistManager.renderModal();
+
         this.renderSurahDropdown();
         this.renderRecitersList();
         this.renderFontPicker();
@@ -1946,7 +2506,8 @@
         State.autoHideTimer = setTimeout(() => {
           const settingsOpen = !document.getElementById('settingsModal')?.classList.contains('hidden');
           const downloadOpen = !document.getElementById('downloadModal')?.classList.contains('hidden');
-          if (State.autoHidePlayer && !settingsOpen && !downloadOpen) {
+          const playlistOpen = !document.getElementById('playlistModal')?.classList.contains('hidden');
+          if (State.autoHidePlayer && !settingsOpen && !downloadOpen && !playlistOpen) {
             this.setPlayerFolded(true);
           }
         }, State.autoHideDelay);
@@ -2347,15 +2908,26 @@
         const compactRangePill = document.getElementById('compactRangePill');
         const compactRangePillText = document.getElementById('compactRangePillText');
 
+        const playlistItem = State.playlistPlaying ? PlaylistManager.getCurrentItem() : null;
         const hasRangeActive = State.ayahRangeActive && State.ayahRangeSurah === State.currentSurah && State.ayahRangeStart !== null && State.ayahRangeEnd !== null;
         const hasRangeStartOnly = !hasRangeActive && State.ayahRangeStart !== null && State.ayahRangeSurah === State.currentSurah;
 
         let statusText = '';
-        if (hasRangeActive) {
+        let compactText = '';
+        if (playlistItem) {
+          const surahInfo = SURAH_LIST.find(s => s.number === playlistItem.surah);
+          const sName = surahInfo ? surahInfo.name : `Surah ${playlistItem.surah}`;
+          const posLabel = `${State.playlistQueuePos + 1}/${State.playlistQueue.length}`;
+          const rangeStr = `${playlistItem.startAyah}–${playlistItem.endAyah}`;
+          statusText = `🎵 Playlist ${posLabel}: ${sName} (${rangeStr})`;
+          compactText = `🎵 ${posLabel} • ${sName} ${rangeStr}`;
+        } else if (hasRangeActive) {
           const perAyahSuffix = State.repeatVerseCount > 1 ? ` (${State.repeatVerseCount}× each)` : '';
           statusText = `🔁 Ayah ${State.ayahRangeStart}–${State.ayahRangeEnd}${perAyahSuffix}`;
+          compactText = `🔁 Ayah ${State.ayahRangeStart}–${State.ayahRangeEnd}${State.repeatVerseCount > 1 ? ` (${State.repeatVerseCount}×)` : ''}`;
         } else if (hasRangeStartOnly) {
           statusText = `📌 Start: Ayah ${State.ayahRangeStart} (Hold › for End)`;
+          compactText = `📌 Start: Ayah ${State.ayahRangeStart} (Hold ›)`;
         } else if (State.repeatVerseActive) {
           statusText = State.repeatVerseCount === 1 ? '🔁 Repeat Ayah ∞' : `🔁 Repeat Ayah ${State.repeatVerseCount}×`;
         } else if (State.loopActive) {
@@ -2374,11 +2946,9 @@
         }
 
         if (compactRangePill && compactRangePillText) {
-          const showCompactPill = State.isPlayerFolded && (hasRangeActive || hasRangeStartOnly);
+          const showCompactPill = State.isPlayerFolded && Boolean(compactText);
           if (showCompactPill) {
-            compactRangePillText.textContent = hasRangeActive
-              ? `🔁 Ayah ${State.ayahRangeStart}–${State.ayahRangeEnd}${State.repeatVerseCount > 1 ? ` (${State.repeatVerseCount}×)` : ''}`
-              : `📌 Start: Ayah ${State.ayahRangeStart} (Hold ›)`;
+            compactRangePillText.textContent = compactText;
             compactRangePill.classList.remove('hidden');
             compactRangePill.classList.add('flex');
           } else {
@@ -2388,7 +2958,7 @@
         }
 
         if (compactLoopDot) {
-          compactLoopDot.classList.toggle('hidden', !(State.loopActive || hasRangeActive));
+          compactLoopDot.classList.toggle('hidden', !(State.loopActive || hasRangeActive || Boolean(playlistItem)));
         }
       }
 
@@ -2474,6 +3044,9 @@
 
         const navigateAyah = (direction) => {
           const wasPlaying = audioCtrl.isPlaying;
+          if (State.playlistPlaying && PlaylistManager.stepDirection(direction, wasPlaying)) {
+            return;
+          }
           const surahInfo = SURAH_LIST.find(s => s.number === State.currentSurah);
           if (!surahInfo) return;
 
@@ -2645,9 +3218,10 @@
             State.repeatVerseCount = 0;
             State.repeatVerseCompleted = 0;
             UI.clearAyahRange(true);
+            PlaylistManager.stop(true);
             UI.updateRepeatButton();
             UI.renderLoopBadge();
-            UI.showToast("Repeat & Range Stopped", "⏹️");
+            UI.showToast("Repeat / Playlist Stopped", "⏹️");
           });
         }
 
@@ -2677,6 +3251,7 @@
           State.repeatVerseCount = 0;
           State.repeatVerseCompleted = 0;
           UI.clearAyahRange(true);
+          PlaylistManager.stop(true);
           UI.updateRepeatButton();
           const repBtn = document.getElementById('repeatVerseBtn');
           if (repBtn) {
@@ -2686,14 +3261,18 @@
           UI.updatePointLabels();
           audioCtrl.updateLoopMarkers();
           UI.renderLoopBadge();
-          UI.showToast("Loop & Range cleared", "🗑");
+          UI.showToast("Loop / Playlist cleared", "🗑");
         });
 
         const compactRangeClearBtn = document.getElementById('compactRangeClearBtn');
         if (compactRangeClearBtn) {
           compactRangeClearBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            UI.clearAyahRange(false);
+            if (State.playlistPlaying) {
+              PlaylistManager.stop(false);
+            } else {
+              UI.clearAyahRange(false);
+            }
           });
         }
 
@@ -2864,6 +3443,110 @@
           await storage.clearAllStorage();
           UI.showToast("Offline data cleared", "🗑️");
           await this.refreshStorageStats();
+        });
+
+        // Surah Playlist Modal Events
+        const playlistModal = document.getElementById('playlistModal');
+        const openPlaylistBtn = document.getElementById('openPlaylistBtn');
+        if (openPlaylistBtn && playlistModal) {
+          openPlaylistBtn.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            PlaylistManager.populateSurahOptions();
+            PlaylistManager.renderModal();
+            playlistModal.classList.remove('hidden');
+          });
+        }
+        document.getElementById('closePlaylistBtn')?.addEventListener('click', () => {
+          playlistModal?.classList.add('hidden');
+          if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+        });
+        document.getElementById('playlistSelect')?.addEventListener('change', (e) => {
+          State.activePlaylistId = e.target.value;
+          PlaylistManager.stop(true);
+          PlaylistManager.save();
+          PlaylistManager.renderModal();
+        });
+        document.getElementById('newPlaylistBtn')?.addEventListener('click', () => PlaylistManager.createPlaylist());
+        document.getElementById('deletePlaylistBtn')?.addEventListener('click', () => PlaylistManager.deletePlaylist());
+
+        document.getElementById('plModeFullBtn')?.addEventListener('click', () => {
+          State.playlistAddMode = 'full';
+          PlaylistManager.syncSurahRangeInputs();
+        });
+        document.getElementById('plModeRangeBtn')?.addEventListener('click', () => {
+          State.playlistAddMode = 'range';
+          PlaylistManager.syncSurahRangeInputs();
+          document.getElementById('plStartAyah')?.focus();
+        });
+        document.getElementById('playlistSurahSelect')?.addEventListener('change', () => {
+          PlaylistManager.syncSurahRangeInputs();
+        });
+        ['plStartAyah', 'plEndAyah'].forEach(id => {
+          document.getElementById(id)?.addEventListener('input', () => {
+            if (State.playlistAddMode !== 'range') {
+              State.playlistAddMode = 'range';
+              const fullBtn = document.getElementById('plModeFullBtn');
+              const rangeBtn = document.getElementById('plModeRangeBtn');
+              if (fullBtn && rangeBtn) {
+                fullBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition';
+                rangeBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white transition';
+              }
+            }
+          });
+        });
+
+        document.getElementById('addPlaylistItemBtn')?.addEventListener('click', () => {
+          const surahNum = parseInt(document.getElementById('playlistSurahSelect')?.value || '1', 10);
+          const surahInfo = SURAH_LIST.find(s => s.number === surahNum) || SURAH_LIST[0];
+          if (State.playlistAddMode === 'full') {
+            PlaylistManager.addItem(surahNum, 1, surahInfo.numberOfAyahs);
+          } else {
+            const startVal = parseInt(document.getElementById('plStartAyah')?.value || '1', 10);
+            const endVal = parseInt(document.getElementById('plEndAyah')?.value || String(surahInfo.numberOfAyahs), 10);
+            PlaylistManager.addItem(surahNum, startVal, endVal);
+          }
+        });
+
+        document.getElementById('playlistOrderSelect')?.addEventListener('change', (e) => {
+          State.playlistOrder = e.target.value === 'shuffle' ? 'shuffle' : 'in-order';
+          PlaylistManager.save();
+          UI.showToast(State.playlistOrder === 'shuffle' ? "Order: Shuffle" : "Order: In Order", "🔀");
+        });
+        document.getElementById('playlistLoopToggle')?.addEventListener('change', (e) => {
+          State.playlistLoop = e.target.checked;
+          PlaylistManager.save();
+        });
+
+        document.getElementById('playPlaylistBtn')?.addEventListener('click', () => {
+          const pl = PlaylistManager.getActivePlaylist();
+          if (!pl || pl.items.length === 0) {
+            UI.showToast("Add at least 1 Surah or Ayah range first!", "⚠️");
+            return;
+          }
+          playlistModal?.classList.add('hidden');
+          PlaylistManager.start(0);
+          if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+        });
+        document.getElementById('stopPlaylistBtn')?.addEventListener('click', () => PlaylistManager.stop(false));
+        document.getElementById('clearPlaylistItemsBtn')?.addEventListener('click', () => PlaylistManager.clearItems());
+
+        document.getElementById('playlistItemsList')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pl-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-pl-action');
+          const idx = parseInt(btn.getAttribute('data-idx'), 10);
+          if (isNaN(idx)) return;
+          if (action === 'play') {
+            playlistModal?.classList.add('hidden');
+            PlaylistManager.start(idx);
+            if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+          } else if (action === 'up') {
+            PlaylistManager.moveItem(idx, -1);
+          } else if (action === 'down') {
+            PlaylistManager.moveItem(idx, 1);
+          } else if (action === 'remove') {
+            PlaylistManager.removeItem(idx);
+          }
         });
 
         // Compact 1-Row Player Bar & Fold/Expand Controls
