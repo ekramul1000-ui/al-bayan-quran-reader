@@ -537,6 +537,23 @@
             </button>
           </div>
 
+          <!-- Complete Comparative Recitation Entry -->
+          <div class="space-y-2">
+            <button id="openComparativeBtn" type="button" class="w-full p-3.5 rounded-xl bg-amber-950/35 hover:bg-amber-900/40 border border-amber-600/50 text-left flex items-center justify-between gap-3 transition shadow-sm active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>🎙️</span>
+                  <span>Complete Comparative Recitation</span>
+                </div>
+                <p class="text-xs text-amber-200/80 mt-0.5">Play a Surah or Ayahs recited by multiple Qaris one after another</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsComparativeStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-600/30 border border-amber-500/50 text-amber-200 text-[10px] font-bold">2 Qaris</span>
+                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+          </div>
+
           <!-- Color Theme Selector -->
           <div class="space-y-2 pt-1">
             <label class="block font-semibold text-zinc-200">Color Theme</label>
@@ -661,7 +678,7 @@
         </div>
       </div>
       <div class="pt-6 border-t border-indigo-900/40 text-center text-xs text-slate-500">
-        Al-Bayan Quran Audio Architecture v2.7 (Per-Item Qari Playlist)
+        Al-Bayan Quran Audio Architecture v2.8 (Comparative Recitation)
       </div>
     </div>
   </div>
@@ -820,6 +837,113 @@
           <button id="clearPlaylistItemsBtn" type="button" class="text-[11px] text-rose-400 hover:text-rose-300">Clear Items</button>
         </div>
         <div id="playlistItemsList" class="flex-1 min-h-[110px] max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complete Comparative Recitation Modal -->
+  <div id="comparativeModal" class="hidden fixed inset-0 z-50 overflow-hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-zinc-900 w-full max-w-xl rounded-2xl shadow-2xl border border-amber-700/50 p-4 sm:p-5 max-h-[92vh] flex flex-col gap-3 overflow-y-auto">
+      <div class="flex items-center justify-between pb-2.5 border-b border-indigo-900/40 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl">🎙️</span>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-white truncate">Complete Comparative Recitation</h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">একই সূরা বা আয়াত একাধিক ক্বারীর কণ্ঠে একটার পর একটা শুনুন</p>
+          </div>
+        </div>
+        <button id="closeComparativeBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Step 1: Surah & Ayah Selection -->
+      <div class="p-3 rounded-xl bg-zinc-950/75 border border-indigo-900/40 space-y-2.5 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-zinc-200">1. Select Surah & Ayahs</span>
+          <div class="flex items-center gap-1 bg-zinc-900 p-0.5 rounded-lg border border-zinc-800">
+            <button id="compModeFullBtn" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-amber-600 text-white transition">Full Surah</button>
+            <button id="compModeSingleBtn" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition">Single Ayah</button>
+            <button id="compModeRangeBtn" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition">Ayah Range</button>
+          </div>
+        </div>
+
+        <select id="compSurahSelect" class="w-full bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white focus:ring-2 focus:ring-amber-500"></select>
+
+        <div id="compAyahInputsRow" class="grid grid-cols-2 gap-2 items-center">
+          <div id="compStartAyahWrap" class="flex items-center gap-1.5 bg-zinc-800/90 border border-indigo-900/40 rounded-lg px-2.5 py-1.5">
+            <label id="compStartAyahLabel" for="compStartAyah" class="text-[11px] text-slate-400 shrink-0">From Ayah</label>
+            <input type="number" id="compStartAyah" min="1" value="1" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-center text-white font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+          <div id="compEndAyahWrap" class="flex items-center gap-1.5 bg-zinc-800/90 border border-indigo-900/40 rounded-lg px-2.5 py-1.5">
+            <label for="compEndAyah" class="text-[11px] text-slate-400 shrink-0">To Ayah</label>
+            <input type="number" id="compEndAyah" min="1" value="7" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-center text-white font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Multi-Select Reciters Dropdown -->
+      <div id="compReciterDropdownContainer" class="p-3 rounded-xl bg-zinc-950/75 border border-amber-700/40 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-amber-200">2. Select Reciters (Multi-Select)</span>
+          <div class="flex items-center gap-2">
+            <button id="compSelectAllRecitersBtn" type="button" class="text-[11px] text-amber-300 hover:text-amber-200 font-medium">Select All</button>
+            <span class="text-zinc-600">•</span>
+            <button id="compClearRecitersBtn" type="button" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Clear</button>
+          </div>
+        </div>
+
+        <button
+          id="compReciterDropdownBtn"
+          type="button"
+          class="w-full bg-zinc-800 hover:bg-zinc-700/80 border border-amber-700/50 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 transition focus:ring-2 focus:ring-amber-500 focus:outline-none"
+        >
+          <div class="min-w-0">
+            <div id="compReciterDropdownLabel" class="text-xs sm:text-sm font-semibold text-white truncate">2 Reciters Selected</div>
+            <div id="compReciterDropdownSub" class="text-[11px] text-slate-400 truncate">Tap to select or unselect Qaris</div>
+          </div>
+          <svg id="compReciterDropdownChevron" class="w-4 h-4 text-amber-300 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <!-- Collapsible Multi-Select Checkbox Dropdown List -->
+        <div id="compReciterDropdownList" class="hidden max-h-48 overflow-y-auto rounded-xl bg-zinc-900 border border-amber-700/50 shadow-xl divide-y divide-zinc-800/80">
+          <!-- Populated dynamically with checkboxes for all reciters -->
+        </div>
+
+        <!-- Selected Reciters Order Chips -->
+        <div class="space-y-1">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Recitation Order (<span id="compSelectedCountLabel">2</span>)</div>
+          <div id="compSelectedRecitersChips" class="max-h-36 overflow-y-auto space-y-1 pr-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Step 3: Comparison Mode, Loop & Play Controls -->
+      <div class="p-3 rounded-xl bg-zinc-800/70 border border-indigo-900/40 space-y-2.5 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex-1 min-w-[200px]">
+            <label for="compStyleSelect" class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Recitation Sequence</label>
+            <select id="compStyleSelect" class="w-full bg-zinc-900 border border-indigo-900/50 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-amber-500">
+              <option value="ayah-by-ayah" selected>Ayah by Ayah (প্রতি আয়াত সব ক্বারী একটার পর একটা)</option>
+              <option value="per-reciter">Full Selection per Qari (এক ক্বারী পুরো অংশ → পরের ক্বারী)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer select-none pt-3">
+            <input type="checkbox" id="compLoopToggle" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer" />
+            <span>Loop</span>
+          </label>
+        </div>
+
+        <div id="compSummaryText" class="text-[11px] text-amber-200/90 bg-zinc-900/80 border border-amber-900/40 rounded-lg px-2.5 py-1.5">
+          Ready to play comparative recitation
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="playComparativeBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs sm:text-sm font-bold shadow transition active:scale-[0.99] flex items-center justify-center gap-1.5">
+            <span>▶</span>
+            <span>Play Comparative Recitation</span>
+          </button>
+          <button id="stopComparativeBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-rose-950/60 border border-rose-800/60 text-rose-300 text-xs font-semibold transition active:scale-95">
+            ■ Stop
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1049,6 +1173,17 @@
       playlistQueue: [],
       playlistQueuePos: 0,
       playlistAddMode: 'full',
+      compSurah: 1,
+      compMode: 'full', // 'full' | 'single' | 'range'
+      compStartAyah: 1,
+      compEndAyah: 7,
+      compReciters: ['ar.alafasy', 'ar.abdulbasitmurattal'],
+      compStyle: 'ayah-by-ayah', // 'ayah-by-ayah' | 'per-reciter'
+      compLoop: true,
+      comparativePlaying: false,
+      compQueue: [],
+      compQueuePos: 0,
+      compDropdownOpen: false,
     };
 
     class StorageManager {
@@ -1463,9 +1598,10 @@
         State.playlistQueuePos = State.playlistOrder === 'shuffle' ? 0 : safeStart;
         State.playlistPlaying = true;
 
-        // Disable conflicting loop modes so playlist flows cleanly
+        // Disable conflicting loop/comparative modes so playlist flows cleanly
         State.loopActive = false;
         UI.clearAyahRange(true);
+        if (typeof ComparativeManager !== 'undefined') ComparativeManager.stop(true);
         if (State.repeatVerseCount === 1) {
           State.repeatVerseCount = 0;
           State.repeatVerseActive = false;
@@ -1844,6 +1980,472 @@
       }
     }
 
+    // Complete Comparative Recitation Manager:
+    // Plays a chosen Surah, Single Ayah, or Ayah Range recited by multiple
+    // selected Qaris one after another (Ayah-by-Ayah or Full Selection per Qari),
+    // with background prefetching and localStorage persistence.
+    class ComparativeManager {
+      static STORAGE_KEY = 'albayan_comparative_v1';
+
+      static load() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (Number.isInteger(data.surah) && data.surah >= 1 && data.surah <= 114) {
+              State.compSurah = data.surah;
+            }
+            if (['full', 'single', 'range'].includes(data.mode)) {
+              State.compMode = data.mode;
+            }
+            if (Number.isInteger(data.startAyah) && data.startAyah >= 1) {
+              State.compStartAyah = data.startAyah;
+            }
+            if (Number.isInteger(data.endAyah) && data.endAyah >= 1) {
+              State.compEndAyah = data.endAyah;
+            }
+            if (Array.isArray(data.reciters)) {
+              const valid = data.reciters.filter(id => RECITERS.some(r => r.id === id));
+              if (valid.length > 0) State.compReciters = valid;
+            }
+            if (data.style === 'per-reciter' || data.style === 'ayah-by-ayah') {
+              State.compStyle = data.style;
+            }
+            if (typeof data.loop === 'boolean') {
+              State.compLoop = data.loop;
+            }
+          }
+        } catch (e) {}
+
+        if (!Array.isArray(State.compReciters) || State.compReciters.length === 0) {
+          State.compReciters = [RECITERS[0].id, RECITERS[2] ? RECITERS[2].id : RECITERS[0].id];
+        }
+      }
+
+      static save() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+            surah: State.compSurah,
+            mode: State.compMode,
+            startAyah: State.compStartAyah,
+            endAyah: State.compEndAyah,
+            reciters: State.compReciters,
+            style: State.compStyle,
+            loop: State.compLoop,
+          }));
+        } catch (e) {}
+      }
+
+      static getRangeBounds() {
+        const surahInfo = SURAH_LIST.find(s => s.number === State.compSurah) || SURAH_LIST[0];
+        const maxAyah = surahInfo.numberOfAyahs;
+        if (State.compMode === 'full') {
+          return { surahInfo, startAyah: 1, endAyah: maxAyah };
+        }
+        let s = Math.max(1, Math.min(parseInt(State.compStartAyah, 10) || 1, maxAyah));
+        if (State.compMode === 'single') {
+          return { surahInfo, startAyah: s, endAyah: s };
+        }
+        let e = Math.max(1, Math.min(parseInt(State.compEndAyah, 10) || maxAyah, maxAyah));
+        if (e < s) [s, e] = [e, s];
+        return { surahInfo, startAyah: s, endAyah: e };
+      }
+
+      static buildQueue() {
+        const { surahInfo, startAyah, endAyah } = this.getRangeBounds();
+        const reciters = State.compReciters.filter(id => RECITERS.some(r => r.id === id));
+        const queue = [];
+        if (reciters.length === 0) return queue;
+
+        if (State.compStyle === 'per-reciter') {
+          for (let r = 0; r < reciters.length; r++) {
+            for (let a = startAyah; a <= endAyah; a++) {
+              queue.push({
+                surah: surahInfo.number,
+                ayah: a,
+                reciter: reciters[r],
+                reciterIndex: r,
+                reciterTotal: reciters.length,
+              });
+            }
+          }
+        } else {
+          // Default: Ayah-by-Ayah (each Ayah recited by every selected Qari in order)
+          for (let a = startAyah; a <= endAyah; a++) {
+            for (let r = 0; r < reciters.length; r++) {
+              queue.push({
+                surah: surahInfo.number,
+                ayah: a,
+                reciter: reciters[r],
+                reciterIndex: r,
+                reciterTotal: reciters.length,
+              });
+            }
+          }
+        }
+        return queue;
+      }
+
+      static getCurrentStep() {
+        if (!State.comparativePlaying || !State.compQueue.length) return null;
+        return State.compQueue[State.compQueuePos] || null;
+      }
+
+      static getPositionAtOffset(offset = 1) {
+        if (!State.comparativePlaying || !State.compQueue.length) return null;
+        const len = State.compQueue.length;
+        let idx = State.compQueuePos + offset;
+        if (idx >= len) {
+          if (!State.compLoop) return null;
+          idx = idx % len;
+        }
+        const step = State.compQueue[idx];
+        return step ? { surah: step.surah, ayah: step.ayah, reciter: step.reciter } : null;
+      }
+
+      static applyStepReciter(step) {
+        if (!step || !step.reciter) return;
+        if (RECITERS.some(r => r.id === step.reciter)) {
+          State.selectedReciter = step.reciter;
+          const reciterSel = document.getElementById('reciterSelect');
+          if (reciterSel) reciterSel.value = step.reciter;
+        }
+      }
+
+      static start() {
+        if (!State.compReciters.length) {
+          UI.showToast("Select at least 1 Reciter first!", "⚠️");
+          return false;
+        }
+        const queue = this.buildQueue();
+        if (!queue.length) {
+          UI.showToast("Invalid selection!", "⚠️");
+          return false;
+        }
+
+        // Disable conflicting modes cleanly
+        PlaylistManager.stop(true);
+        UI.clearAyahRange(true);
+        State.loopActive = false;
+        if (State.repeatVerseCount === 1) {
+          State.repeatVerseCount = 0;
+          State.repeatVerseActive = false;
+          State.repeatVerseCompleted = 0;
+          UI.updateRepeatButton();
+        }
+
+        State.compQueue = queue;
+        State.compQueuePos = 0;
+        State.comparativePlaying = true;
+        this.save();
+
+        this.playStep(0, true);
+        this.renderModal();
+        UI.renderLoopBadge();
+
+        const { surahInfo, startAyah, endAyah } = this.getRangeBounds();
+        const rangeTxt = startAyah === endAyah ? `Ayah ${startAyah}` : `${startAyah}–${endAyah}`;
+        UI.showToast(`Comparative: ${surahInfo.name} (${rangeTxt}) • ${State.compReciters.length} Qaris`, "🎙️");
+        return true;
+      }
+
+      static playStep(pos, autoPlay = true) {
+        if (!State.compQueue.length) return;
+        State.compQueuePos = pos;
+        const step = State.compQueue[pos];
+        if (!step) return;
+
+        this.applyStepReciter(step);
+
+        if (State.currentSurah === step.surah && State.surahVersesData?.surahNumber === step.surah) {
+          UI.selectAyah(step.ayah, autoPlay);
+        } else {
+          UI.selectSurah(step.surah, step.ayah, autoPlay);
+        }
+        this.renderModal();
+        UI.renderLoopBadge();
+      }
+
+      static advanceOnEnded() {
+        if (!State.comparativePlaying || !State.compQueue.length) {
+          this.stop(true);
+          return false;
+        }
+        let nextPos = State.compQueuePos + 1;
+        if (nextPos >= State.compQueue.length) {
+          if (State.compLoop) {
+            nextPos = 0;
+          } else {
+            this.stop(true);
+            State.userWantsPlaying = false;
+            BackgroundAudioKeepAlive.stop();
+            MediaSessionManager.updatePlaybackState(false);
+            audioCtrl.setPlayState(false);
+            UI.showToast("Comparative recitation completed!", "🎉");
+            return true;
+          }
+        }
+        this.playStep(nextPos, true);
+        return true;
+      }
+
+      static stepDirection(direction, wasPlaying) {
+        if (!State.comparativePlaying || !State.compQueue.length) return false;
+        let nextPos = State.compQueuePos + (direction === 1 ? 1 : -1);
+        if (nextPos >= State.compQueue.length) {
+          if (State.compLoop) nextPos = 0;
+          else {
+            UI.showToast("End of comparative recitation.", "ℹ️");
+            return true;
+          }
+        } else if (nextPos < 0) {
+          if (State.compLoop) nextPos = State.compQueue.length - 1;
+          else {
+            UI.showToast("Start of comparative recitation.", "ℹ️");
+            return true;
+          }
+        }
+        this.playStep(nextPos, wasPlaying);
+        return true;
+      }
+
+      static stop(silent = false) {
+        const wasPlaying = State.comparativePlaying;
+        State.comparativePlaying = false;
+        State.compQueue = [];
+        State.compQueuePos = 0;
+        this.renderModal();
+        UI.renderLoopBadge();
+        if (!silent && wasPlaying) {
+          UI.showToast("Comparative recitation stopped", "⏹️");
+        }
+      }
+
+      static toggleReciter(reciterId) {
+        if (!RECITERS.some(r => r.id === reciterId)) return;
+        const idx = State.compReciters.indexOf(reciterId);
+        if (idx >= 0) {
+          State.compReciters.splice(idx, 1);
+        } else {
+          State.compReciters.push(reciterId);
+        }
+        this.save();
+        this.renderModal();
+      }
+
+      static selectAllReciters() {
+        State.compReciters = RECITERS.map(r => r.id);
+        this.save();
+        this.renderModal();
+      }
+
+      static clearReciters() {
+        State.compReciters = [];
+        this.save();
+        this.renderModal();
+      }
+
+      static moveReciter(index, delta) {
+        const target = index + delta;
+        if (index < 0 || target < 0 || target >= State.compReciters.length) return;
+        [State.compReciters[index], State.compReciters[target]] = [State.compReciters[target], State.compReciters[index]];
+        this.save();
+        this.renderModal();
+      }
+
+      static toggleDropdown(forceState = null) {
+        State.compDropdownOpen = forceState !== null ? forceState : !State.compDropdownOpen;
+        const listEl = document.getElementById('compReciterDropdownList');
+        const chevron = document.getElementById('compReciterDropdownChevron');
+        if (listEl) listEl.classList.toggle('hidden', !State.compDropdownOpen);
+        if (chevron) chevron.classList.toggle('rotate-180', State.compDropdownOpen);
+      }
+
+      static populateSurahOptions() {
+        const sel = document.getElementById('compSurahSelect');
+        if (sel && sel.options.length === 0) {
+          sel.innerHTML = SURAH_LIST.map(s =>
+            `<option value="${s.number}">${s.number}. ${s.name} — ${s.englishName} (${s.numberOfAyahs} Ayahs)</option>`
+          ).join('');
+        }
+        if (sel) sel.value = String(State.compSurah || 1);
+        this.syncInputs();
+      }
+
+      static syncInputs() {
+        const surahInfo = SURAH_LIST.find(s => s.number === State.compSurah) || SURAH_LIST[0];
+        const maxAyah = surahInfo.numberOfAyahs;
+        const startEl = document.getElementById('compStartAyah');
+        const endEl = document.getElementById('compEndAyah');
+        const startLabel = document.getElementById('compStartAyahLabel');
+        const endWrap = document.getElementById('compEndAyahWrap');
+        const inputsRow = document.getElementById('compAyahInputsRow');
+
+        const fullBtn = document.getElementById('compModeFullBtn');
+        const singleBtn = document.getElementById('compModeSingleBtn');
+        const rangeBtn = document.getElementById('compModeRangeBtn');
+        const activeCls = 'px-2 py-1 rounded-md text-[11px] font-semibold bg-amber-600 text-white transition';
+        const idleCls = 'px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition';
+
+        if (fullBtn) fullBtn.className = State.compMode === 'full' ? activeCls : idleCls;
+        if (singleBtn) singleBtn.className = State.compMode === 'single' ? activeCls : idleCls;
+        if (rangeBtn) rangeBtn.className = State.compMode === 'range' ? activeCls : idleCls;
+
+        if (startEl) startEl.max = maxAyah;
+        if (endEl) endEl.max = maxAyah;
+
+        if (State.compMode === 'full') {
+          State.compStartAyah = 1;
+          State.compEndAyah = maxAyah;
+          if (startLabel) startLabel.textContent = 'From Ayah';
+          if (endWrap) endWrap.classList.remove('hidden');
+          if (inputsRow) {
+            inputsRow.classList.remove('grid-cols-1');
+            inputsRow.classList.add('grid-cols-2');
+          }
+        } else if (State.compMode === 'single') {
+          State.compStartAyah = Math.max(1, Math.min(State.compStartAyah || 1, maxAyah));
+          State.compEndAyah = State.compStartAyah;
+          if (startLabel) startLabel.textContent = 'Ayah No.';
+          if (endWrap) endWrap.classList.add('hidden');
+          if (inputsRow) {
+            inputsRow.classList.remove('grid-cols-2');
+            inputsRow.classList.add('grid-cols-1');
+          }
+        } else {
+          State.compStartAyah = Math.max(1, Math.min(State.compStartAyah || 1, maxAyah));
+          State.compEndAyah = Math.max(1, Math.min(State.compEndAyah || maxAyah, maxAyah));
+          if (startLabel) startLabel.textContent = 'From Ayah';
+          if (endWrap) endWrap.classList.remove('hidden');
+          if (inputsRow) {
+            inputsRow.classList.remove('grid-cols-1');
+            inputsRow.classList.add('grid-cols-2');
+          }
+        }
+
+        if (startEl) startEl.value = State.compStartAyah;
+        if (endEl) endEl.value = State.compEndAyah;
+      }
+
+      static renderModal() {
+        const { surahInfo, startAyah, endAyah } = this.getRangeBounds();
+        const surahSel = document.getElementById('compSurahSelect');
+        if (surahSel && surahSel.options.length > 0) surahSel.value = String(State.compSurah);
+
+        const styleEl = document.getElementById('compStyleSelect');
+        if (styleEl) styleEl.value = State.compStyle;
+        const loopEl = document.getElementById('compLoopToggle');
+        if (loopEl) loopEl.checked = State.compLoop;
+
+        // Multi-select dropdown trigger label
+        const count = State.compReciters.length;
+        const labelEl = document.getElementById('compReciterDropdownLabel');
+        const subEl = document.getElementById('compReciterDropdownSub');
+        const countEl = document.getElementById('compSelectedCountLabel');
+        if (countEl) countEl.textContent = String(count);
+
+        if (labelEl) {
+          labelEl.textContent = count === 0
+            ? 'No Reciters Selected (ক্বারী বাছাই করুন)'
+            : `${count} ${count === 1 ? 'Reciter' : 'Reciters'} Selected`;
+        }
+        if (subEl) {
+          if (count === 0) {
+            subEl.textContent = 'Tap to choose multiple Qaris from the dropdown';
+          } else {
+            const names = State.compReciters.map(id => {
+              const r = RECITERS.find(x => x.id === id);
+              return r ? r.name.split('(')[0].trim() : id;
+            });
+            subEl.textContent = names.join(' → ');
+          }
+        }
+
+        // Settings status badge
+        const settingsBadge = document.getElementById('settingsComparativeStatusBadge');
+        if (settingsBadge) {
+          if (State.comparativePlaying) {
+            const step = this.getCurrentStep();
+            settingsBadge.textContent = step
+              ? `▶ Qari ${step.reciterIndex + 1}/${step.reciterTotal}`
+              : '▶ Active';
+            settingsBadge.classList.add('bg-amber-600', 'text-white');
+            settingsBadge.classList.remove('bg-amber-600/30', 'text-amber-200');
+          } else {
+            settingsBadge.textContent = `${count} ${count === 1 ? 'Qari' : 'Qaris'}`;
+            settingsBadge.classList.remove('bg-amber-600', 'text-white');
+            settingsBadge.classList.add('bg-amber-600/30', 'text-amber-200');
+          }
+        }
+
+        // Multi-select checkbox list inside dropdown
+        const listEl = document.getElementById('compReciterDropdownList');
+        if (listEl) {
+          listEl.innerHTML = RECITERS.map(r => {
+            const orderIdx = State.compReciters.indexOf(r.id);
+            const checked = orderIdx >= 0;
+            return `
+              <label class="flex items-center justify-between gap-2.5 px-3 py-2.5 cursor-pointer hover:bg-zinc-800/80 transition ${checked ? 'bg-amber-950/35' : ''}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="checkbox" data-comp-reciter-check="${r.id}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
+                  <span class="text-xs text-white truncate">${r.name}</span>
+                </div>
+                ${checked ? `<span class="px-1.5 py-0.5 rounded bg-amber-600/30 border border-amber-500/50 text-amber-200 text-[10px] font-bold shrink-0">#${orderIdx + 1}</span>` : ''}
+              </label>
+            `;
+          }).join('');
+        }
+
+        // Selected reciters ordered chips
+        const chipsEl = document.getElementById('compSelectedRecitersChips');
+        if (chipsEl) {
+          if (count === 0) {
+            chipsEl.innerHTML = `
+              <div class="p-2.5 rounded-lg bg-zinc-900/70 border border-dashed border-zinc-700 text-center text-[11px] text-slate-400">
+                Tap the dropdown above to select 2 or more Qaris.
+              </div>
+            `;
+          } else {
+            const activeStep = this.getCurrentStep();
+            chipsEl.innerHTML = State.compReciters.map((id, idx) => {
+              const r = RECITERS.find(x => x.id === id);
+              const isPlayingThis = activeStep && activeStep.reciterIndex === idx;
+              return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${isPlayingThis ? 'bg-amber-950/50 border-amber-500/70' : 'bg-zinc-900/80 border-zinc-800'}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-5 h-5 rounded text-[10px] font-bold flex items-center justify-center shrink-0 ${isPlayingThis ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-amber-300'}">${isPlayingThis ? '▶' : idx + 1}</span>
+                    <span class="text-xs text-zinc-100 truncate">${r ? r.name : id}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-comp-order="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 text-slate-300 text-[11px] flex items-center justify-center">↑</button>
+                    <button type="button" data-comp-order="down" data-idx="${idx}" ${idx === count - 1 ? 'disabled' : ''} title="Move Down" class="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 text-slate-300 text-[11px] flex items-center justify-center">↓</button>
+                    <button type="button" data-comp-order="remove" data-idx="${idx}" title="Remove" class="w-6 h-6 rounded bg-zinc-800 hover:bg-rose-900/70 text-rose-400 text-[11px] flex items-center justify-center">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        // Summary text
+        const summaryEl = document.getElementById('compSummaryText');
+        if (summaryEl) {
+          const ayahCount = endAyah - startAyah + 1;
+          const totalPlays = ayahCount * count;
+          const rangeLabel = startAyah === endAyah
+            ? `Ayah ${startAyah}`
+            : (startAyah === 1 && endAyah === surahInfo.numberOfAyahs ? `Full Surah (1–${endAyah})` : `Ayah ${startAyah}–${endAyah}`);
+          const modeHint = State.compStyle === 'ayah-by-ayah'
+            ? 'Each Ayah recited by all Qaris in order'
+            : 'Each Qari completes full selection before next Qari';
+          const progressTxt = State.comparativePlaying && State.compQueue.length
+            ? ` • Playing step ${State.compQueuePos + 1}/${State.compQueue.length}`
+            : '';
+          summaryEl.textContent = `${surahInfo.name} • ${rangeLabel} × ${count} Qaris = ${totalPlays} recitations (${modeHint})${progressTxt}`;
+        }
+      }
+    }
+
     // Preloads upcoming Ayahs into memory so track transitions in the
     // background happen synchronously with 0ms network/IndexedDB gap.
     class AudioPrefetcher {
@@ -1856,6 +2458,9 @@
       }
 
       static getNextPosition(surah, ayah) {
+        if (State.comparativePlaying) {
+          return ComparativeManager.getPositionAtOffset(1);
+        }
         if (State.playlistPlaying) {
           return PlaylistManager.getNextPosition(surah, ayah);
         }
@@ -1939,6 +2544,14 @@
       }
 
       static prefetchAhead(reciterId, surah, ayah, count = 2, activeUrl = null) {
+        if (State.comparativePlaying) {
+          for (let i = 0; i < count; i++) {
+            const nextStep = ComparativeManager.getPositionAtOffset(i + 1);
+            if (!nextStep) break;
+            this.prefetchSingle(nextStep.reciter || reciterId, nextStep.surah, nextStep.ayah, i === 0, activeUrl);
+          }
+          return;
+        }
         let pos = { surah, ayah, reciter: reciterId };
         for (let i = 0; i < count; i++) {
           pos = this.getNextPosition(pos.surah, pos.ayah);
@@ -1977,6 +2590,8 @@
         });
 
         safeSet('previoustrack', () => {
+          if (State.comparativePlaying && ComparativeManager.stepDirection(-1, true)) return;
+          if (State.playlistPlaying && PlaylistManager.stepDirection(-1, true)) return;
           const surahInfo = SURAH_LIST.find(s => s.number === State.currentSurah);
           if (!surahInfo) return;
           if (State.currentAyah > 1) {
@@ -1988,6 +2603,8 @@
         });
 
         safeSet('nexttrack', () => {
+          if (State.comparativePlaying && ComparativeManager.stepDirection(1, true)) return;
+          if (State.playlistPlaying && PlaylistManager.stepDirection(1, true)) return;
           const surahInfo = SURAH_LIST.find(s => s.number === State.currentSurah);
           if (!surahInfo) return;
           if (State.currentAyah < surahInfo.numberOfAyahs) {
@@ -2244,6 +2861,10 @@
           this.audio.currentTime = State.pointA;
           this.audio.play().catch(() => {});
           return;
+        }
+
+        if (State.comparativePlaying) {
+          if (ComparativeManager.advanceOnEnded()) return;
         }
 
         if (State.playlistPlaying) {
@@ -2542,6 +3163,10 @@
         PlaylistManager.load();
         PlaylistManager.populateSurahOptions();
         PlaylistManager.renderModal();
+
+        ComparativeManager.load();
+        ComparativeManager.populateSurahOptions();
+        ComparativeManager.renderModal();
 
         this.renderSurahDropdown();
         this.renderRecitersList();
@@ -2895,8 +3520,10 @@
         State.ayahRangeEnd = endAyah;
         State.ayahRangeActive = true;
 
-        // Avoid conflicting with single-ayah infinite repeat or A-B timestamp loop
+        // Avoid conflicting with single-ayah infinite repeat, playlist, comparative, or A-B timestamp loop
         State.loopActive = false;
+        PlaylistManager.stop(true);
+        ComparativeManager.stop(true);
         if (State.repeatVerseCount === 1) {
           State.repeatVerseCount = 0;
           State.repeatVerseActive = false;
@@ -2970,13 +3597,22 @@
         const compactRangePill = document.getElementById('compactRangePill');
         const compactRangePillText = document.getElementById('compactRangePillText');
 
+        const compStep = State.comparativePlaying ? ComparativeManager.getCurrentStep() : null;
         const playlistItem = State.playlistPlaying ? PlaylistManager.getCurrentItem() : null;
         const hasRangeActive = State.ayahRangeActive && State.ayahRangeSurah === State.currentSurah && State.ayahRangeStart !== null && State.ayahRangeEnd !== null;
         const hasRangeStartOnly = !hasRangeActive && State.ayahRangeStart !== null && State.ayahRangeSurah === State.currentSurah;
 
         let statusText = '';
         let compactText = '';
-        if (playlistItem) {
+        if (compStep) {
+          const surahInfo = SURAH_LIST.find(s => s.number === compStep.surah);
+          const sName = surahInfo ? surahInfo.name : `Surah ${compStep.surah}`;
+          const reciterInfo = RECITERS.find(r => r.id === compStep.reciter);
+          const qariShort = reciterInfo ? reciterInfo.name.split('(')[0].trim() : '';
+          const qariPos = `${compStep.reciterIndex + 1}/${compStep.reciterTotal}`;
+          statusText = `🎙️ Compare (${qariPos}): ${sName} ${compStep.surah}:${compStep.ayah}${qariShort ? ' • ' + qariShort : ''}`;
+          compactText = `🎙️ ${qariPos} • ${sName} :${compStep.ayah}${qariShort ? ' • ' + qariShort.split(' ')[0] : ''}`;
+        } else if (playlistItem) {
           const surahInfo = SURAH_LIST.find(s => s.number === playlistItem.surah);
           const sName = surahInfo ? surahInfo.name : `Surah ${playlistItem.surah}`;
           const posLabel = `${State.playlistQueuePos + 1}/${State.playlistQueue.length}`;
@@ -3108,6 +3744,9 @@
 
         const navigateAyah = (direction) => {
           const wasPlaying = audioCtrl.isPlaying;
+          if (State.comparativePlaying && ComparativeManager.stepDirection(direction, wasPlaying)) {
+            return;
+          }
           if (State.playlistPlaying && PlaylistManager.stepDirection(direction, wasPlaying)) {
             return;
           }
@@ -3316,6 +3955,7 @@
           State.repeatVerseCompleted = 0;
           UI.clearAyahRange(true);
           PlaylistManager.stop(true);
+          ComparativeManager.stop(true);
           UI.updateRepeatButton();
           const repBtn = document.getElementById('repeatVerseBtn');
           if (repBtn) {
@@ -3325,14 +3965,16 @@
           UI.updatePointLabels();
           audioCtrl.updateLoopMarkers();
           UI.renderLoopBadge();
-          UI.showToast("Loop / Playlist cleared", "🗑");
+          UI.showToast("Loop / Playlist / Comparative cleared", "🗑");
         });
 
         const compactRangeClearBtn = document.getElementById('compactRangeClearBtn');
         if (compactRangeClearBtn) {
           compactRangeClearBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (State.playlistPlaying) {
+            if (State.comparativePlaying) {
+              ComparativeManager.stop(false);
+            } else if (State.playlistPlaying) {
               PlaylistManager.stop(false);
             } else {
               UI.clearAyahRange(false);
@@ -3620,6 +4262,142 @@
           const idx = parseInt(sel.getAttribute('data-pl-reciter'), 10);
           if (isNaN(idx)) return;
           PlaylistManager.updateItemReciter(idx, sel.value);
+        });
+
+        // Complete Comparative Recitation Modal Events
+        const comparativeModal = document.getElementById('comparativeModal');
+        document.getElementById('openComparativeBtn')?.addEventListener('click', () => {
+          settingsModal.classList.add('hidden');
+          ComparativeManager.populateSurahOptions();
+          ComparativeManager.renderModal();
+          ComparativeManager.toggleDropdown(false);
+          comparativeModal?.classList.remove('hidden');
+        });
+        document.getElementById('closeComparativeBtn')?.addEventListener('click', () => {
+          ComparativeManager.toggleDropdown(false);
+          comparativeModal?.classList.add('hidden');
+          if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+        });
+
+        document.getElementById('compModeFullBtn')?.addEventListener('click', () => {
+          State.compMode = 'full';
+          ComparativeManager.syncInputs();
+          ComparativeManager.save();
+          ComparativeManager.renderModal();
+        });
+        document.getElementById('compModeSingleBtn')?.addEventListener('click', () => {
+          State.compMode = 'single';
+          ComparativeManager.syncInputs();
+          ComparativeManager.save();
+          ComparativeManager.renderModal();
+          document.getElementById('compStartAyah')?.focus();
+        });
+        document.getElementById('compModeRangeBtn')?.addEventListener('click', () => {
+          State.compMode = 'range';
+          ComparativeManager.syncInputs();
+          ComparativeManager.save();
+          ComparativeManager.renderModal();
+          document.getElementById('compStartAyah')?.focus();
+        });
+
+        document.getElementById('compSurahSelect')?.addEventListener('change', (e) => {
+          State.compSurah = parseInt(e.target.value, 10) || 1;
+          ComparativeManager.syncInputs();
+          ComparativeManager.save();
+          ComparativeManager.renderModal();
+        });
+
+        document.getElementById('compStartAyah')?.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          if (!isNaN(val) && val >= 1) {
+            State.compStartAyah = val;
+            if (State.compMode === 'full') {
+              State.compMode = 'range';
+              ComparativeManager.syncInputs();
+            } else if (State.compMode === 'single') {
+              State.compEndAyah = val;
+            }
+            ComparativeManager.save();
+            ComparativeManager.renderModal();
+          }
+        });
+
+        document.getElementById('compEndAyah')?.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          if (!isNaN(val) && val >= 1) {
+            State.compEndAyah = val;
+            if (State.compMode !== 'range') {
+              State.compMode = 'range';
+              ComparativeManager.syncInputs();
+            }
+            ComparativeManager.save();
+            ComparativeManager.renderModal();
+          }
+        });
+
+        document.getElementById('compReciterDropdownBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ComparativeManager.toggleDropdown();
+        });
+
+        document.getElementById('compReciterDropdownList')?.addEventListener('change', (e) => {
+          const cb = e.target.closest('[data-comp-reciter-check]');
+          if (!cb) return;
+          const reciterId = cb.getAttribute('data-comp-reciter-check');
+          ComparativeManager.toggleReciter(reciterId);
+        });
+
+        document.getElementById('compSelectAllRecitersBtn')?.addEventListener('click', () => {
+          ComparativeManager.selectAllReciters();
+        });
+        document.getElementById('compClearRecitersBtn')?.addEventListener('click', () => {
+          ComparativeManager.clearReciters();
+        });
+
+        document.getElementById('compSelectedRecitersChips')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-comp-order]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-comp-order');
+          const idx = parseInt(btn.getAttribute('data-idx'), 10);
+          if (isNaN(idx)) return;
+          if (action === 'up') {
+            ComparativeManager.moveReciter(idx, -1);
+          } else if (action === 'down') {
+            ComparativeManager.moveReciter(idx, 1);
+          } else if (action === 'remove') {
+            const id = State.compReciters[idx];
+            if (id) ComparativeManager.toggleReciter(id);
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (State.compDropdownOpen && !e.target.closest('#compReciterDropdownContainer')) {
+            ComparativeManager.toggleDropdown(false);
+          }
+        });
+
+        document.getElementById('compStyleSelect')?.addEventListener('change', (e) => {
+          State.compStyle = e.target.value === 'per-reciter' ? 'per-reciter' : 'ayah-by-ayah';
+          ComparativeManager.save();
+          ComparativeManager.renderModal();
+        });
+
+        document.getElementById('compLoopToggle')?.addEventListener('change', (e) => {
+          State.compLoop = e.target.checked;
+          ComparativeManager.save();
+        });
+
+        document.getElementById('playComparativeBtn')?.addEventListener('click', () => {
+          const started = ComparativeManager.start();
+          if (started) {
+            ComparativeManager.toggleDropdown(false);
+            comparativeModal?.classList.add('hidden');
+            if (State.autoHidePlayer && !State.isPlayerFolded) this.scheduleAutoHide();
+          }
+        });
+
+        document.getElementById('stopComparativeBtn')?.addEventListener('click', () => {
+          ComparativeManager.stop(false);
         });
 
         // Compact 1-Row Player Bar & Fold/Expand Controls
