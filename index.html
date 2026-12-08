@@ -490,45 +490,16 @@
           <button id="closeSettingsBtn" class="p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
         </div>
 
-        <div class="space-y-6 text-sm">
-          <!-- Player Auto-Hide & Tap Screen Controls (Top of Settings for instant access) -->
-          <div class="space-y-3 p-3.5 rounded-xl bg-indigo-950/35 border border-indigo-700/50">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <label for="toggleAutoHidePlayer" class="font-semibold text-white">Auto-Hide Player (অটো-হাইড প্লেয়ার)</label>
-                <p class="text-xs text-indigo-200/80">Folds player into 1 compact row with key buttons</p>
-              </div>
-              <input type="checkbox" id="toggleAutoHidePlayer" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
-            </div>
-
-            <div id="autoHideDelayGroup" class="flex items-center justify-between gap-2 pt-1 border-t border-indigo-800/40">
-              <label for="autoHideDelaySelect" class="text-xs font-semibold text-indigo-200">Auto-Hide Delay (সময়)</label>
-              <select id="autoHideDelaySelect" class="bg-zinc-900 border border-indigo-700/60 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-indigo-500">
-                <option value="4000">4 seconds</option>
-                <option value="6000" selected>6 seconds</option>
-                <option value="10000">10 seconds</option>
-                <option value="15000">15 seconds</option>
-              </select>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-indigo-800/40">
-              <div>
-                <label for="toggleTapScreenPlayer" class="font-semibold text-white">Tap Screen to Show / Fold (স্ক্রিনে ট্যাপ)</label>
-                <p class="text-xs text-indigo-200/80">Tap reading area to expand full player or fold to 1 row</p>
-              </div>
-              <input type="checkbox" id="toggleTapScreenPlayer" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
-            </div>
-          </div>
-
-          <!-- Surah Playlist Manager Entry -->
-          <div class="space-y-2">
-            <button id="openPlaylistBtn" type="button" class="w-full p-3.5 rounded-xl bg-emerald-950/35 hover:bg-emerald-900/40 border border-emerald-700/50 text-left flex items-center justify-between gap-3 transition shadow-sm active:scale-[0.99]">
+        <div class="space-y-2.5 text-sm">
+          <!-- Tab 1: Surah Playlist (Modal Tab) -->
+          <div class="rounded-xl overflow-hidden border border-emerald-700/50 bg-emerald-950/35 shadow-sm">
+            <button id="openPlaylistBtn" type="button" class="w-full p-3.5 hover:bg-emerald-900/35 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
               <div class="min-w-0">
                 <div class="font-semibold text-white flex items-center gap-2">
                   <span>🎵</span>
-                  <span>Surah Playlist (সূরা প্লেলিস্ট)</span>
+                  <span class="truncate">Surah Playlist (সূরা প্লেলিস্ট)</span>
                 </div>
-                <p class="text-xs text-emerald-200/80 mt-0.5">Select multiple Surahs & custom Ayah ranges to play in order</p>
+                <p class="text-xs text-emerald-200/80 mt-0.5 truncate">Multiple Surahs, Ayah ranges & custom Qaris</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span id="settingsPlaylistStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-600/30 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold">0 items</span>
@@ -537,15 +508,15 @@
             </button>
           </div>
 
-          <!-- Complete Comparative Recitation Entry -->
-          <div class="space-y-2">
-            <button id="openComparativeBtn" type="button" class="w-full p-3.5 rounded-xl bg-amber-950/35 hover:bg-amber-900/40 border border-amber-600/50 text-left flex items-center justify-between gap-3 transition shadow-sm active:scale-[0.99]">
+          <!-- Tab 2: Comparative Recitation (Modal Tab) -->
+          <div class="rounded-xl overflow-hidden border border-amber-600/50 bg-amber-950/35 shadow-sm">
+            <button id="openComparativeBtn" type="button" class="w-full p-3.5 hover:bg-amber-900/35 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
               <div class="min-w-0">
                 <div class="font-semibold text-white flex items-center gap-2">
                   <span>🎙️</span>
-                  <span>Complete Comparative Recitation</span>
+                  <span class="truncate">Comparative Recitation</span>
                 </div>
-                <p class="text-xs text-amber-200/80 mt-0.5">Play a Surah or Ayahs recited by multiple Qaris one after another</p>
+                <p class="text-xs text-amber-200/80 mt-0.5 truncate">Same Surah or Ayahs recited by multiple Qaris</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span id="settingsComparativeStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-600/30 border border-amber-500/50 text-amber-200 text-[10px] font-bold">2 Qaris</span>
@@ -554,131 +525,234 @@
             </button>
           </div>
 
-          <!-- Color Theme Selector -->
-          <div class="space-y-2 pt-1">
-            <label class="block font-semibold text-zinc-200">Color Theme</label>
-            <div class="grid grid-cols-4 gap-2">
-              <button data-theme="indigo" class="color-theme-btn p-2.5 rounded-xl bg-indigo-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
-                <span class="w-3 h-3 rounded-full bg-white"></span>
-                <span>Bluish</span>
-              </button>
-              <button data-theme="emerald" class="color-theme-btn p-2.5 rounded-xl bg-emerald-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
-                <span class="w-3 h-3 rounded-full bg-white"></span>
-                <span>Emerald</span>
-              </button>
-              <button data-theme="amber" class="color-theme-btn p-2.5 rounded-xl bg-amber-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
-                <span class="w-3 h-3 rounded-full bg-white"></span>
-                <span>Amber</span>
-              </button>
-              <button data-theme="rose" class="color-theme-btn p-2.5 rounded-xl bg-rose-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
-                <span class="w-3 h-3 rounded-full bg-white"></span>
-                <span>Rose</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-3 border-t border-indigo-900/40">
-            <label class="block font-semibold text-zinc-200">Qari / Reciter</label>
-            <select id="reciterSelect" class="w-full bg-zinc-800 border border-indigo-900/50 rounded-lg p-2.5 text-white focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
-
-          <div class="space-y-2 pt-3 border-t border-indigo-900/40">
-            <label class="block font-semibold text-zinc-200">Offline Storage & Downloads</label>
-            <button id="openDownloadsBtn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-indigo-900/50 hover:bg-zinc-800 text-zinc-200 text-xs sm:text-sm font-medium transition shadow-sm">
-              <span class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                <span>Manage Offline Audios & Surahs</span>
-              </span>
-              <span id="offlineBadge" class="hidden w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+          <!-- Tab 3: Player & Playback Controls (Expandable Tab) -->
+          <div class="settings-tab-card rounded-xl overflow-hidden border border-indigo-700/50 bg-indigo-950/35 shadow-sm">
+            <button type="button" data-settings-tab="player" class="settings-tab-trigger w-full p-3.5 hover:bg-indigo-900/35 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>🎚️</span>
+                  <span class="truncate">Player & Playback (প্লেয়ার)</span>
+                </div>
+                <p class="text-xs text-indigo-200/80 mt-0.5 truncate">Auto-hide, tap screen, word highlight & screen-off</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsPlayerStatusBadge" class="px-2 py-0.5 rounded-full bg-indigo-600/30 border border-indigo-500/50 text-indigo-200 text-[10px] font-bold">Auto • 6s</span>
+                <svg data-settings-chevron="player" class="w-4 h-4 text-indigo-300 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </div>
             </button>
-            <button id="saveAppHtmlBtn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 hover:bg-indigo-600/30 text-indigo-200 text-xs sm:text-sm font-medium transition shadow-sm">
-              <span class="flex items-center gap-2">
-                <span>📱</span>
-                <span>Download HTML File for Mobile Browser</span>
-              </span>
-              <span class="text-xs text-indigo-300">↓</span>
+            <div data-settings-panel="player" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-indigo-800/40 bg-zinc-950/55 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <label for="toggleAutoHidePlayer" class="font-semibold text-white text-xs sm:text-sm">Auto-Hide Player (অটো-হাইড প্লেয়ার)</label>
+                  <p class="text-[11px] text-indigo-200/75">Folds player into 1 compact row with key buttons</p>
+                </div>
+                <input type="checkbox" id="toggleAutoHidePlayer" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+              </div>
+
+              <div id="autoHideDelayGroup" class="flex items-center justify-between gap-2 pt-2 border-t border-indigo-800/30">
+                <label for="autoHideDelaySelect" class="text-xs font-semibold text-indigo-200">Auto-Hide Delay (সময়)</label>
+                <select id="autoHideDelaySelect" class="bg-zinc-900 border border-indigo-700/60 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-indigo-500">
+                  <option value="4000">4 seconds</option>
+                  <option value="6000" selected>6 seconds</option>
+                  <option value="10000">10 seconds</option>
+                  <option value="15000">15 seconds</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-indigo-800/30">
+                <div>
+                  <label for="toggleTapScreenPlayer" class="font-semibold text-white text-xs sm:text-sm">Tap Screen to Show / Fold (স্ক্রিনে ট্যাপ)</label>
+                  <p class="text-[11px] text-indigo-200/75">Tap reading area to expand full player or fold to 1 row</p>
+                </div>
+                <input type="checkbox" id="toggleTapScreenPlayer" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-indigo-800/30">
+                <div>
+                  <label for="toggleHighlighting" class="font-semibold text-white text-xs sm:text-sm">Word-by-Word Highlighting</label>
+                  <p class="text-[11px] text-slate-400">Highlights Arabic words synchronized with recitation</p>
+                </div>
+                <input type="checkbox" id="toggleHighlighting" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-indigo-800/30">
+                <div>
+                  <label for="toggleBackgroundKeepAlive" class="font-semibold text-white text-xs sm:text-sm">Background Playback (Screen Off)</label>
+                  <p class="text-[11px] text-slate-400">Keeps audio focus alive & preloads next Ayah</p>
+                </div>
+                <input type="checkbox" id="toggleBackgroundKeepAlive" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Qari & Translation (Expandable Tab) -->
+          <div class="settings-tab-card rounded-xl overflow-hidden border border-sky-700/50 bg-sky-950/35 shadow-sm">
+            <button type="button" data-settings-tab="reciter" class="settings-tab-trigger w-full p-3.5 hover:bg-sky-900/35 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>🎧</span>
+                  <span class="truncate">Qari & Translation (ক্বারী ও অনুবাদ)</span>
+                </div>
+                <p class="text-xs text-sky-200/80 mt-0.5 truncate">Default reciter, translation toggle & language</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsAudioTextStatusBadge" class="px-2 py-0.5 rounded-full bg-sky-600/30 border border-sky-500/50 text-sky-200 text-[10px] font-bold">Mishary • EN</span>
+                <svg data-settings-chevron="reciter" class="w-4 h-4 text-sky-300 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </div>
             </button>
-          </div>
-
-          <div class="space-y-3 pt-3 border-t border-indigo-900/40">
-            <div class="flex items-center justify-between">
-              <label for="toggleTranslation" class="font-semibold text-zinc-200">Show Translation</label>
-              <input type="checkbox" id="toggleTranslation" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
-            </div>
-            <div id="translationSelectGroup" class="space-y-1">
-              <label class="block text-xs font-semibold text-slate-400">Translation Language</label>
-              <select id="translationSelect" class="w-full bg-zinc-800 border border-indigo-900/50 rounded-lg p-2.5 text-white">
-                <option value="en.sahih">English — Saheeh International</option>
-                <option value="bn.bengali">Bengali — Muhiuddin Khan (বাংলা)</option>
-                <option value="ur.jalandhry">Urdu — Fateh Muhammad Jalandhry</option>
-                <option value="id.indonesian">Indonesian — Bahasa Indonesia</option>
-                <option value="fr.hamidullah">French — Muhammad Hamidullah</option>
-                <option value="tr.diyanet">Turkish — Diyanet Isleri</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-3 border-t border-indigo-900/40">
-            <div class="flex items-center justify-between">
-              <div>
-                <label for="toggleHighlighting" class="font-semibold text-zinc-200">Word-by-Word Highlighting</label>
-                <p class="text-xs text-slate-400">Highlights Arabic words synchronized with recitation</p>
+            <div data-settings-panel="reciter" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-sky-800/40 bg-zinc-950/55 space-y-3">
+              <div class="space-y-1.5">
+                <label for="reciterSelect" class="block text-xs font-semibold text-sky-200">Qari / Reciter</label>
+                <select id="reciterSelect" class="w-full bg-zinc-800 border border-sky-900/50 rounded-lg p-2.5 text-xs sm:text-sm text-white focus:ring-2 focus:ring-sky-500"></select>
               </div>
-              <input type="checkbox" id="toggleHighlighting" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
-            </div>
-          </div>
 
-          <div class="space-y-2 pt-3 border-t border-indigo-900/40">
-            <div class="flex items-center justify-between">
-              <div>
-                <label for="toggleBackgroundKeepAlive" class="font-semibold text-zinc-200">Background Playback (Screen Off)</label>
-                <p class="text-xs text-slate-400">Keeps audio focus alive & preloads next Ayah when screen locks</p>
+              <div class="space-y-2.5 pt-2.5 border-t border-sky-800/30">
+                <div class="flex items-center justify-between">
+                  <label for="toggleTranslation" class="font-semibold text-white text-xs sm:text-sm">Show Translation</label>
+                  <input type="checkbox" id="toggleTranslation" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+                </div>
+                <div id="translationSelectGroup" class="space-y-1">
+                  <label for="translationSelect" class="block text-xs font-semibold text-slate-400">Translation Language</label>
+                  <select id="translationSelect" class="w-full bg-zinc-800 border border-sky-900/50 rounded-lg p-2.5 text-xs sm:text-sm text-white">
+                    <option value="en.sahih">English — Saheeh International</option>
+                    <option value="bn.bengali">Bengali — Muhiuddin Khan (বাংলা)</option>
+                    <option value="ur.jalandhry">Urdu — Fateh Muhammad Jalandhry</option>
+                    <option value="id.indonesian">Indonesian — Bahasa Indonesia</option>
+                    <option value="fr.hamidullah">French — Muhammad Hamidullah</option>
+                    <option value="tr.diyanet">Turkish — Diyanet Isleri</option>
+                  </select>
+                </div>
               </div>
-              <input type="checkbox" id="toggleBackgroundKeepAlive" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
             </div>
           </div>
 
-          <div class="space-y-3 pt-3 border-t border-indigo-900/40">
-            <div class="flex justify-between items-center">
-              <label class="font-semibold text-zinc-200">Arabic Font Size</label>
-              <span id="fontSizeDisplay" class="text-xs font-mono font-semibold text-indigo-400">36px</span>
+          <!-- Tab 5: Arabic Font & Script (Expandable Tab) -->
+          <div class="settings-tab-card rounded-xl overflow-hidden border border-violet-700/50 bg-violet-950/35 shadow-sm">
+            <button type="button" data-settings-tab="font" class="settings-tab-trigger w-full p-3.5 hover:bg-violet-900/35 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>🖋️</span>
+                  <span class="truncate">Arabic Font & Script (আরবি ফন্ট)</span>
+                </div>
+                <p class="text-xs text-violet-200/80 mt-0.5 truncate">13 Quranic Arabic fonts with preview & font size</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsFontStatusBadge" class="px-2 py-0.5 rounded-full bg-violet-600/30 border border-violet-500/50 text-violet-200 text-[10px] font-bold">Amiri • 36px</span>
+                <svg data-settings-chevron="font" class="w-4 h-4 text-violet-300 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div data-settings-panel="font" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-violet-800/40 bg-zinc-950/55 space-y-3">
+              <div class="flex justify-between items-center">
+                <label for="fontSizeSlider" class="text-xs font-semibold text-violet-200">Arabic Font Size</label>
+                <span id="fontSizeDisplay" class="text-xs font-mono font-semibold text-violet-300">36px</span>
+              </div>
+              <input type="range" id="fontSizeSlider" min="24" max="56" value="36" step="2" class="w-full h-2 bg-zinc-800 rounded-lg accent-violet-500" />
+              <div id="fontPickerContainer" class="space-y-2 pt-1 relative">
+                <label class="block text-xs font-semibold text-slate-400">Arabic Script Style (13 Fonts)</label>
+                <input type="hidden" id="fontStyleSelect" value="font-uthmani" />
+                <button
+                  id="fontPickerTrigger"
+                  type="button"
+                  class="w-full bg-zinc-800 hover:bg-zinc-700/80 border border-violet-800/50 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-3 transition focus:ring-2 focus:ring-violet-500 focus:outline-none"
+                >
+                  <div class="min-w-0">
+                    <div id="fontPickerSelectedName" class="text-sm font-semibold text-white truncate">Amiri</div>
+                    <div id="fontPickerSelectedDesc" class="text-[11px] text-slate-400 truncate">Traditional Uthmani</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span id="fontPickerSelectedSample" class="font-uthmani text-xl text-indigo-200 leading-none" dir="rtl">بِسْمِ ٱللَّهِ</span>
+                    <svg id="fontPickerChevron" class="w-4 h-4 text-violet-300 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                  </div>
+                </button>
+                <div
+                  id="fontPickerList"
+                  class="hidden max-h-64 overflow-y-auto rounded-xl bg-zinc-950 border border-violet-900/60 shadow-2xl divide-y divide-zinc-800/80"
+                >
+                  <!-- Populated dynamically with live Arabic preview beside every font name -->
+                </div>
+                <div class="p-3 rounded-xl bg-zinc-950/70 border border-violet-900/40 text-right" dir="rtl">
+                  <span class="block text-[10px] font-sans text-slate-400 text-left mb-1" dir="ltr">Full Ayah Preview</span>
+                  <div id="fontPreviewText" class="font-uthmani text-2xl leading-[2.2] text-indigo-100">
+                    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+                  </div>
+                </div>
+              </div>
             </div>
-            <input type="range" id="fontSizeSlider" min="24" max="56" value="36" step="2" class="w-full h-2 bg-zinc-800 rounded-lg accent-indigo-600" />
-            <div id="fontPickerContainer" class="space-y-2 pt-1 relative">
-              <label class="block text-xs font-semibold text-slate-400">Arabic Script Style (13 Fonts)</label>
-              <input type="hidden" id="fontStyleSelect" value="font-uthmani" />
-              <button
-                id="fontPickerTrigger"
-                type="button"
-                class="w-full bg-zinc-800 hover:bg-zinc-700/80 border border-indigo-900/50 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-3 transition focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              >
-                <div class="min-w-0">
-                  <div id="fontPickerSelectedName" class="text-sm font-semibold text-white truncate">Amiri</div>
-                  <div id="fontPickerSelectedDesc" class="text-[11px] text-slate-400 truncate">Traditional Uthmani</div>
+          </div>
+
+          <!-- Tab 6: Color Theme (Expandable Tab) -->
+          <div class="settings-tab-card rounded-xl overflow-hidden border border-rose-700/50 bg-rose-950/30 shadow-sm">
+            <button type="button" data-settings-tab="theme" class="settings-tab-trigger w-full p-3.5 hover:bg-rose-900/30 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>🎨</span>
+                  <span class="truncate">Color Theme (কালার থিম)</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span id="fontPickerSelectedSample" class="font-uthmani text-xl text-indigo-200 leading-none" dir="rtl">بِسْمِ ٱللَّهِ</span>
-                  <svg id="fontPickerChevron" class="w-4 h-4 text-indigo-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                <p class="text-xs text-rose-200/80 mt-0.5 truncate">Switch app accent color style</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsThemeStatusBadge" class="px-2 py-0.5 rounded-full bg-rose-600/30 border border-rose-500/50 text-rose-200 text-[10px] font-bold">Bluish</span>
+                <svg data-settings-chevron="theme" class="w-4 h-4 text-rose-300 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div data-settings-panel="theme" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-rose-800/40 bg-zinc-950/55">
+              <div class="grid grid-cols-4 gap-2">
+                <button data-theme="indigo" class="color-theme-btn p-2.5 rounded-xl bg-indigo-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
+                  <span class="w-3 h-3 rounded-full bg-white"></span>
+                  <span>Bluish</span>
+                </button>
+                <button data-theme="emerald" class="color-theme-btn p-2.5 rounded-xl bg-emerald-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
+                  <span class="w-3 h-3 rounded-full bg-white"></span>
+                  <span>Emerald</span>
+                </button>
+                <button data-theme="amber" class="color-theme-btn p-2.5 rounded-xl bg-amber-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
+                  <span class="w-3 h-3 rounded-full bg-white"></span>
+                  <span>Amber</span>
+                </button>
+                <button data-theme="rose" class="color-theme-btn p-2.5 rounded-xl bg-rose-600 text-white font-medium text-xs flex flex-col items-center gap-1 border-2 border-transparent focus:outline-none shadow-sm">
+                  <span class="w-3 h-3 rounded-full bg-white"></span>
+                  <span>Rose</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 7: Offline & Downloads (Expandable Tab) -->
+          <div class="settings-tab-card rounded-xl overflow-hidden border border-teal-700/50 bg-teal-950/30 shadow-sm">
+            <button type="button" data-settings-tab="downloads" class="settings-tab-trigger w-full p-3.5 hover:bg-teal-900/30 text-left flex items-center justify-between gap-3 transition active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>📥</span>
+                  <span class="truncate">Offline & Downloads (অফলাইন)</span>
                 </div>
+                <p class="text-xs text-teal-200/80 mt-0.5 truncate">Cached audios, Surahs & mobile HTML file</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="settingsDownloadsStatusBadge" class="px-2 py-0.5 rounded-full bg-teal-600/30 border border-teal-500/50 text-teal-200 text-[10px] font-bold">Offline</span>
+                <svg data-settings-chevron="downloads" class="w-4 h-4 text-teal-300 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div data-settings-panel="downloads" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-teal-800/40 bg-zinc-950/55 space-y-2">
+              <button id="openDownloadsBtn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-teal-900/60 hover:bg-zinc-800 text-zinc-200 text-xs sm:text-sm font-medium transition shadow-sm">
+                <span class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>Manage Offline Audios & Surahs</span>
+                </span>
+                <span id="offlineBadge" class="hidden w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
               </button>
-              <div
-                id="fontPickerList"
-                class="hidden max-h-72 overflow-y-auto rounded-xl bg-zinc-950 border border-indigo-900/60 shadow-2xl divide-y divide-zinc-800/80"
-              >
-                <!-- Populated dynamically with live Arabic preview beside every font name -->
-              </div>
-              <div class="p-3 rounded-xl bg-zinc-950/70 border border-indigo-900/40 text-right" dir="rtl">
-                <span class="block text-[10px] font-sans text-slate-400 text-left mb-1" dir="ltr">Full Ayah Preview</span>
-                <div id="fontPreviewText" class="font-uthmani text-2xl leading-[2.2] text-indigo-100">
-                  بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
-                </div>
-              </div>
+              <button id="saveAppHtmlBtn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-teal-600/20 border border-teal-500/40 hover:bg-teal-600/30 text-teal-200 text-xs sm:text-sm font-medium transition shadow-sm">
+                <span class="flex items-center gap-2">
+                  <span>📱</span>
+                  <span>Download HTML File for Mobile Browser</span>
+                </span>
+                <span class="text-xs text-teal-300">↓</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
-      <div class="pt-6 border-t border-indigo-900/40 text-center text-xs text-slate-500">
-        Al-Bayan Quran Audio Architecture v2.8 (Comparative Recitation)
+      <div class="pt-5 border-t border-indigo-900/40 text-center text-xs text-slate-500">
+        Al-Bayan Quran Audio Architecture v2.9 (Unified Settings Tabs)
       </div>
     </div>
   </div>
@@ -841,14 +915,14 @@
     </div>
   </div>
 
-  <!-- Complete Comparative Recitation Modal -->
+  <!-- Comparative Recitation Modal -->
   <div id="comparativeModal" class="hidden fixed inset-0 z-50 overflow-hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-zinc-900 w-full max-w-xl rounded-2xl shadow-2xl border border-amber-700/50 p-4 sm:p-5 max-h-[92vh] flex flex-col gap-3 overflow-y-auto">
       <div class="flex items-center justify-between pb-2.5 border-b border-indigo-900/40 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span class="text-xl">🎙️</span>
           <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-bold text-white truncate">Complete Comparative Recitation</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white truncate">Comparative Recitation</h2>
             <p class="text-[11px] sm:text-xs text-slate-400">একই সূরা বা আয়াত একাধিক ক্বারীর কণ্ঠে একটার পর একটা শুনুন</p>
           </div>
         </div>
@@ -3175,9 +3249,66 @@
         this.applyTheme(State.theme);
         this.applyColorTheme(State.colorTheme);
         this.applyTypographyStyles();
+        this.updateSettingsTabBadges();
         this.setPlayerFolded(false);
         this.loadSurah(State.currentSurah, State.currentAyah, false);
         this.scheduleAutoHide();
+      }
+
+      static toggleSettingsTab(tabKey) {
+        const panels = document.querySelectorAll('#settingsModal [data-settings-panel]');
+        const chevrons = document.querySelectorAll('#settingsModal [data-settings-chevron]');
+        const targetPanel = document.querySelector(`#settingsModal [data-settings-panel="${tabKey}"]`);
+        if (!targetPanel) return;
+        const willOpen = targetPanel.classList.contains('hidden');
+
+        panels.forEach(p => p.classList.add('hidden'));
+        chevrons.forEach(c => c.classList.remove('rotate-180'));
+
+        if (willOpen) {
+          targetPanel.classList.remove('hidden');
+          const targetChevron = document.querySelector(`#settingsModal [data-settings-chevron="${tabKey}"]`);
+          if (targetChevron) targetChevron.classList.add('rotate-180');
+        }
+      }
+
+      static updateSettingsTabBadges() {
+        const playerBadge = document.getElementById('settingsPlayerStatusBadge');
+        if (playerBadge) {
+          const sec = Math.round((State.autoHideDelay || 6000) / 1000);
+          playerBadge.textContent = State.autoHidePlayer ? `Auto • ${sec}s` : 'Manual';
+        }
+
+        const audioTextBadge = document.getElementById('settingsAudioTextStatusBadge');
+        if (audioTextBadge) {
+          const reciterObj = RECITERS.find(r => r.id === State.selectedReciter);
+          const qariFirst = reciterObj ? reciterObj.name.split(' ')[0] : 'Qari';
+          const langCode = State.showTranslation
+            ? (State.selectedTranslation || 'en').split('.')[0].toUpperCase()
+            : 'OFF';
+          audioTextBadge.textContent = `${qariFirst} • ${langCode}`;
+        }
+
+        const fontBadge = document.getElementById('settingsFontStatusBadge');
+        if (fontBadge) {
+          const fontObj = (typeof ARABIC_FONTS !== 'undefined'
+            ? ARABIC_FONTS.find(f => f.id === State.arabicFontStyle)
+            : null);
+          const fName = fontObj ? fontObj.name.split(' ')[0] : 'Amiri';
+          fontBadge.textContent = `${fName} • ${State.arabicFontSize}px`;
+        }
+
+        const themeBadge = document.getElementById('settingsThemeStatusBadge');
+        if (themeBadge) {
+          const themeNames = { indigo: 'Bluish', emerald: 'Emerald', amber: 'Amber', rose: 'Rose' };
+          themeBadge.textContent = themeNames[State.colorTheme] || 'Bluish';
+        }
+
+        const dlBadge = document.getElementById('settingsDownloadsStatusBadge');
+        if (dlBadge) {
+          const cachedCount = storage?.offlineAudioKeys?.size || 0;
+          dlBadge.textContent = cachedCount > 0 ? `${cachedCount} saved` : 'Offline';
+        }
       }
 
       static cancelAutoHide() {
@@ -4047,8 +4178,27 @@
         });
 
         const settingsModal = document.getElementById('settingsModal');
-        document.getElementById('settingsBtn').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+          this.updateSettingsTabBadges();
+          PlaylistManager.renderModal();
+          ComparativeManager.renderModal();
+          settingsModal.classList.remove('hidden');
+        });
         document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+        if (settingsModal) {
+          settingsModal.addEventListener('click', (e) => {
+            const trigger = e.target.closest('.settings-tab-trigger');
+            if (trigger) {
+              const tabKey = trigger.getAttribute('data-settings-tab');
+              if (tabKey) this.toggleSettingsTab(tabKey);
+              return;
+            }
+            queueMicrotask(() => this.updateSettingsTabBadges());
+          });
+          settingsModal.addEventListener('change', () => queueMicrotask(() => this.updateSettingsTabBadges()));
+          settingsModal.addEventListener('input', () => queueMicrotask(() => this.updateSettingsTabBadges()));
+        }
 
         document.getElementById('reciterSelect').addEventListener('change', (e) => {
           State.selectedReciter = e.target.value;
