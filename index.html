@@ -661,7 +661,7 @@
         </div>
       </div>
       <div class="pt-6 border-t border-indigo-900/40 text-center text-xs text-slate-500">
-        Al-Bayan Quran Audio Architecture v2.3 (Background Playback)
+        Al-Bayan Quran Audio Architecture v2.7 (Per-Item Qari Playlist)
       </div>
     </div>
   </div>
@@ -765,6 +765,11 @@
         </div>
 
         <select id="playlistSurahSelect" class="w-full bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white focus:ring-2 focus:ring-emerald-500"></select>
+
+        <div class="flex items-center gap-2">
+          <label for="playlistReciterSelect" class="text-[11px] font-semibold text-emerald-300 shrink-0">🎙️ Qari:</label>
+          <select id="playlistReciterSelect" class="flex-1 bg-zinc-800 border border-indigo-900/50 rounded-lg px-2.5 py-1.5 text-xs text-white focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
 
         <div id="plRangeInputsRow" class="grid grid-cols-2 gap-2 items-center">
           <div class="flex items-center gap-1.5 bg-zinc-800/90 border border-indigo-900/40 rounded-lg px-2.5 py-1.5">
@@ -1416,6 +1421,16 @@
         return indices;
       }
 
+      static applyItemReciter(item) {
+        if (!item) return;
+        const targetReciter = item.reciter || State.selectedReciter;
+        if (targetReciter && RECITERS.some(r => r.id === targetReciter)) {
+          State.selectedReciter = targetReciter;
+          const reciterSel = document.getElementById('reciterSelect');
+          if (reciterSel) reciterSel.value = targetReciter;
+        }
+      }
+
       static getNextPosition(surah, ayah) {
         if (!State.playlistPlaying) return null;
         const pl = this.getActivePlaylist();
@@ -1424,7 +1439,7 @@
         if (!curItem) return null;
 
         if (surah === curItem.surah && ayah >= curItem.startAyah && ayah < curItem.endAyah) {
-          return { surah, ayah: ayah + 1 };
+          return { surah, ayah: ayah + 1, reciter: curItem.reciter || State.selectedReciter };
         }
 
         let nextPos = State.playlistQueuePos + 1;
@@ -1434,7 +1449,7 @@
         }
         const nextItem = pl.items[State.playlistQueue[nextPos]];
         if (!nextItem) return null;
-        return { surah: nextItem.surah, ayah: nextItem.startAyah };
+        return { surah: nextItem.surah, ayah: nextItem.startAyah, reciter: nextItem.reciter || State.selectedReciter };
       }
 
       static start(startIndex = 0) {
@@ -1463,7 +1478,8 @@
         UI.renderLoopBadge();
         const item = this.getCurrentItem();
         const surahInfo = SURAH_LIST.find(s => s.number === item.surah);
-        UI.showToast(`Playlist: ${surahInfo ? surahInfo.name : 'Surah ' + item.surah} (${item.startAyah}–${item.endAyah})`, "🎵");
+        const reciterInfo = RECITERS.find(r => r.id === (item.reciter || State.selectedReciter));
+        UI.showToast(`Playlist: ${surahInfo ? surahInfo.name : 'Surah ' + item.surah} (${item.startAyah}–${item.endAyah})${reciterInfo ? ' • ' + reciterInfo.name.split(' ')[0] : ''}`, "🎵");
       }
 
       static playQueuePosition(pos, autoPlay = true) {
@@ -1472,6 +1488,8 @@
         State.playlistQueuePos = pos;
         const item = pl.items[State.playlistQueue[pos]];
         if (!item) return;
+
+        this.applyItemReciter(item);
 
         if (State.currentSurah === item.surah && State.surahVersesData?.surahNumber === item.surah) {
           UI.selectAyah(item.startAyah, autoPlay);
@@ -1491,6 +1509,7 @@
         }
 
         if (State.currentSurah === curItem.surah && State.currentAyah >= curItem.startAyah && State.currentAyah < curItem.endAyah) {
+          this.applyItemReciter(curItem);
           UI.selectAyah(State.currentAyah + 1, true);
           return true;
         }
@@ -1525,6 +1544,7 @@
 
         if (direction === 1) {
           if (State.currentSurah === curItem.surah && State.currentAyah < curItem.endAyah) {
+            this.applyItemReciter(curItem);
             UI.selectAyah(State.currentAyah + 1, wasPlaying);
             return true;
           }
@@ -1540,6 +1560,7 @@
           return true;
         } else {
           if (State.currentSurah === curItem.surah && State.currentAyah > curItem.startAyah) {
+            this.applyItemReciter(curItem);
             UI.selectAyah(State.currentAyah - 1, wasPlaying);
             return true;
           }
@@ -1554,6 +1575,7 @@
           const prevItem = pl.items[State.playlistQueue[prevPos]];
           State.playlistQueuePos = prevPos;
           if (prevItem) {
+            this.applyItemReciter(prevItem);
             if (State.currentSurah === prevItem.surah && State.surahVersesData?.surahNumber === prevItem.surah) {
               UI.selectAyah(prevItem.endAyah, wasPlaying);
             } else {
@@ -1578,15 +1600,19 @@
         }
       }
 
-      static addItem(surahNumber, startAyah, endAyah) {
+      static addItem(surahNumber, startAyah, endAyah, reciterId = null) {
         const surahInfo = SURAH_LIST.find(s => s.number === surahNumber);
         if (!surahInfo) return;
         let s = Math.max(1, Math.min(parseInt(startAyah, 10) || 1, surahInfo.numberOfAyahs));
         let e = Math.max(1, Math.min(parseInt(endAyah, 10) || surahInfo.numberOfAyahs, surahInfo.numberOfAyahs));
         if (e < s) [s, e] = [e, s];
 
+        const chosenReciter = (reciterId && RECITERS.some(r => r.id === reciterId))
+          ? reciterId
+          : State.selectedReciter;
+
         const pl = this.getActivePlaylist();
-        pl.items.push({ surah: surahNumber, startAyah: s, endAyah: e });
+        pl.items.push({ surah: surahNumber, startAyah: s, endAyah: e, reciter: chosenReciter });
         if (State.playlistPlaying) {
           State.playlistQueue.push(pl.items.length - 1);
         }
@@ -1594,7 +1620,9 @@
         this.renderModal();
         UI.renderLoopBadge();
         const isFull = s === 1 && e === surahInfo.numberOfAyahs;
-        UI.showToast(`Added ${surahInfo.name} (${isFull ? 'Full' : s + '–' + e})`, "➕");
+        const reciterObj = RECITERS.find(r => r.id === chosenReciter);
+        const reciterShort = reciterObj ? ` • ${reciterObj.name.split('(')[0].trim()}` : '';
+        UI.showToast(`Added ${surahInfo.name} (${isFull ? 'Full' : s + '–' + e})${reciterShort}`, "➕");
       }
 
       static removeItem(index) {
@@ -1626,6 +1654,24 @@
         this.save();
         this.renderModal();
         UI.renderLoopBadge();
+      }
+
+      static updateItemReciter(index, reciterId) {
+        const pl = this.getActivePlaylist();
+        if (!pl || index < 0 || index >= pl.items.length) return;
+        if (!RECITERS.some(r => r.id === reciterId)) return;
+        pl.items[index].reciter = reciterId;
+        this.save();
+        const reciterObj = RECITERS.find(r => r.id === reciterId);
+        UI.showToast(`Qari updated: ${reciterObj ? reciterObj.name.split('(')[0].trim() : reciterId}`, "🎙️");
+        // If this item is currently playing, switch reciter immediately
+        if (State.playlistPlaying && this.getCurrentItemIndex() === index) {
+          this.applyItemReciter(pl.items[index]);
+          UI.renderLoopBadge();
+          audioCtrl.loadAndPlayAyah(State.currentSurah, State.currentAyah, audioCtrl.isPlaying);
+        } else {
+          UI.renderLoopBadge();
+        }
       }
 
       static clearItems() {
@@ -1700,12 +1746,20 @@
 
       static populateSurahOptions() {
         const surahSelect = document.getElementById('playlistSurahSelect');
-        if (!surahSelect || surahSelect.options.length > 0) return;
-        surahSelect.innerHTML = SURAH_LIST.map(s =>
-          `<option value="${s.number}">${s.number}. ${s.name} — ${s.englishName} (${s.numberOfAyahs} Ayahs)</option>`
-        ).join('');
-        surahSelect.value = String(State.currentSurah || 1);
-        this.syncSurahRangeInputs();
+        if (surahSelect && surahSelect.options.length === 0) {
+          surahSelect.innerHTML = SURAH_LIST.map(s =>
+            `<option value="${s.number}">${s.number}. ${s.name} — ${s.englishName} (${s.numberOfAyahs} Ayahs)</option>`
+          ).join('');
+          surahSelect.value = String(State.currentSurah || 1);
+          this.syncSurahRangeInputs();
+        }
+        const reciterSelect = document.getElementById('playlistReciterSelect');
+        if (reciterSelect && reciterSelect.options.length === 0) {
+          reciterSelect.innerHTML = RECITERS.map(r =>
+            `<option value="${r.id}">${r.name}</option>`
+          ).join('');
+          reciterSelect.value = State.selectedReciter || RECITERS[0].id;
+        }
       }
 
       static renderModal() {
@@ -1744,7 +1798,7 @@
         if (!pl || pl.items.length === 0) {
           listEl.innerHTML = `
             <div class="p-4 rounded-xl bg-zinc-950/60 border border-dashed border-zinc-800 text-center text-xs text-slate-400">
-              No Surahs or Ayah ranges added yet.<br/>Select a Surah above and tap <strong class="text-emerald-300">+ Add to Playlist</strong>.
+              No Surahs or Ayah ranges added yet.<br/>Select a Surah & Qari above and tap <strong class="text-emerald-300">+ Add to Playlist</strong>.
             </div>
           `;
           return;
@@ -1753,6 +1807,7 @@
         const activeIdx = this.getCurrentItemIndex();
         listEl.innerHTML = pl.items.map((item, idx) => {
           const surahInfo = SURAH_LIST.find(s => s.number === item.surah) || { name: `Surah ${item.surah}`, numberOfAyahs: item.endAyah };
+          const reciterObj = RECITERS.find(r => r.id === (item.reciter || State.selectedReciter)) || RECITERS[0];
           const isFull = item.startAyah === 1 && item.endAyah === surahInfo.numberOfAyahs;
           const ayahCount = item.endAyah - item.startAyah + 1;
           const rangeLabel = isFull
@@ -1769,6 +1824,12 @@
                 <div class="min-w-0">
                   <div class="text-xs sm:text-sm font-semibold text-white truncate">${item.surah}. ${surahInfo.name}</div>
                   <div class="text-[11px] ${isCurrent ? 'text-emerald-300' : 'text-slate-400'} truncate">${rangeLabel}</div>
+                  <div class="mt-1 flex items-center gap-1 min-w-0">
+                    <span class="text-[10px] text-indigo-300 shrink-0">🎙️</span>
+                    <select data-pl-reciter="${idx}" aria-label="Qari for ${surahInfo.name}" class="max-w-full bg-zinc-900/90 border border-indigo-900/50 rounded px-1.5 py-0.5 text-[10px] text-indigo-200 focus:ring-1 focus:ring-emerald-500 focus:outline-none truncate">
+                      ${RECITERS.map(r => `<option value="${r.id}" ${r.id === reciterObj.id ? 'selected' : ''}>${r.name}</option>`).join('')}
+                    </select>
+                  </div>
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1878,11 +1939,12 @@
       }
 
       static prefetchAhead(reciterId, surah, ayah, count = 2, activeUrl = null) {
-        let pos = { surah, ayah };
+        let pos = { surah, ayah, reciter: reciterId };
         for (let i = 0; i < count; i++) {
           pos = this.getNextPosition(pos.surah, pos.ayah);
           if (!pos) break;
-          this.prefetchSingle(reciterId, pos.surah, pos.ayah, i === 0, activeUrl);
+          const nextReciter = pos.reciter || reciterId;
+          this.prefetchSingle(nextReciter, pos.surah, pos.ayah, i === 0, activeUrl);
         }
       }
     }
@@ -2919,8 +2981,10 @@
           const sName = surahInfo ? surahInfo.name : `Surah ${playlistItem.surah}`;
           const posLabel = `${State.playlistQueuePos + 1}/${State.playlistQueue.length}`;
           const rangeStr = `${playlistItem.startAyah}–${playlistItem.endAyah}`;
-          statusText = `🎵 Playlist ${posLabel}: ${sName} (${rangeStr})`;
-          compactText = `🎵 ${posLabel} • ${sName} ${rangeStr}`;
+          const reciterInfo = RECITERS.find(r => r.id === (playlistItem.reciter || State.selectedReciter));
+          const qariShort = reciterInfo ? reciterInfo.name.split(' ')[0] : '';
+          statusText = `🎵 Playlist ${posLabel}: ${sName} (${rangeStr})${qariShort ? ' • ' + qariShort : ''}`;
+          compactText = `🎵 ${posLabel} • ${sName} ${rangeStr}${qariShort ? ' • ' + qariShort : ''}`;
         } else if (hasRangeActive) {
           const perAyahSuffix = State.repeatVerseCount > 1 ? ` (${State.repeatVerseCount}× each)` : '';
           statusText = `🔁 Ayah ${State.ayahRangeStart}–${State.ayahRangeEnd}${perAyahSuffix}`;
@@ -3497,13 +3561,14 @@
 
         document.getElementById('addPlaylistItemBtn')?.addEventListener('click', () => {
           const surahNum = parseInt(document.getElementById('playlistSurahSelect')?.value || '1', 10);
+          const reciterId = document.getElementById('playlistReciterSelect')?.value || State.selectedReciter;
           const surahInfo = SURAH_LIST.find(s => s.number === surahNum) || SURAH_LIST[0];
           if (State.playlistAddMode === 'full') {
-            PlaylistManager.addItem(surahNum, 1, surahInfo.numberOfAyahs);
+            PlaylistManager.addItem(surahNum, 1, surahInfo.numberOfAyahs, reciterId);
           } else {
             const startVal = parseInt(document.getElementById('plStartAyah')?.value || '1', 10);
             const endVal = parseInt(document.getElementById('plEndAyah')?.value || String(surahInfo.numberOfAyahs), 10);
-            PlaylistManager.addItem(surahNum, startVal, endVal);
+            PlaylistManager.addItem(surahNum, startVal, endVal, reciterId);
           }
         });
 
@@ -3547,6 +3612,14 @@
           } else if (action === 'remove') {
             PlaylistManager.removeItem(idx);
           }
+        });
+
+        document.getElementById('playlistItemsList')?.addEventListener('change', (e) => {
+          const sel = e.target.closest('[data-pl-reciter]');
+          if (!sel) return;
+          const idx = parseInt(sel.getAttribute('data-pl-reciter'), 10);
+          if (isNaN(idx)) return;
+          PlaylistManager.updateItemReciter(idx, sel.value);
         });
 
         // Compact 1-Row Player Bar & Fold/Expand Controls
